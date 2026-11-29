@@ -365,6 +365,29 @@ describe('App', () => {
     expect(screen.getByText('Voz indisponível neste navegador')).toBeTruthy();
   });
 
+  it('avisa, de forma visível e falada, quando não há voz em português no sistema', async () => {
+    const missing = 'Sem voz em português neste sistema: a fala usa a voz padrão';
+    const speech = installSpeechMock();
+    const { user } = setup();
+
+    // No Chrome a lista de vozes chega depois do carregamento da página.
+    act(() => speech.loadVoices([{ lang: 'en-US', name: 'Samantha' }]));
+    await user.click(screen.getByRole('button', { name: 'Voz' }));
+
+    expect(screen.getByText(missing)).toBeTruthy();
+    expect(speech.lastText()).toBe(`Voz ligada. ${missing}.`);
+  });
+
+  it('não mostra o aviso quando há voz em português ou a lista de vozes ainda não carregou', async () => {
+    const speech = installSpeechMock();
+    const { user } = setup();
+    await user.click(screen.getByRole('button', { name: 'Voz' }));
+    expect(screen.queryByText(/Sem voz em português/)).toBeNull();
+
+    act(() => speech.loadVoices([{ lang: 'pt-BR', name: 'Luciana' }]));
+    expect(screen.queryByText(/Sem voz em português/)).toBeNull();
+  });
+
   describe('ao reinterpretar (#34)', () => {
     const current = () =>
       screen.getAllByRole('treeitem').find((item) => item.getAttribute('tabindex') === '0');
