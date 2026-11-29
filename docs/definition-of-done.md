@@ -42,7 +42,7 @@
 - [ ] Estados anunciados (expandido/recolhido, pressionado, inválido)
 - [ ] Mudanças importantes (resultado, erros, trocas de modo) são anunciadas na região `aria-live`, sem roubar o foco
 - [ ] Elementos só visuais escondidos do leitor (`aria-hidden`), sem paradas extras
-- [ ] Teste automático com axe-core sem violações (`src/accessibility.test.tsx`)
+- [ ] Teste automático com axe-core sem violações (`tests/acessibilidade/accessibility.test.tsx`)
 - [ ] Testado no **VoiceOver** (Safari) e no **NVDA** (Chrome ou Firefox no Windows)
 
 ## 4. Roteiro rápido de teste manual

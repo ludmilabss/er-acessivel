@@ -1,19 +1,25 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { buildSemanticTree, exportMarkdown, parseErDiagram, type SemanticReference } from './core';
-import { downloadText } from './ui/download';
-import { describeParseResult } from './ui/announcements';
-import { DiagramEditor } from './ui/DiagramEditor';
-import { DIAGRAM_AREA_ID, DiagramPreview } from './ui/DiagramPreview';
-import { ErrorList } from './ui/ErrorList';
-import { exampleDiagram } from './ui/exampleDiagram';
-import { SemanticTree, type TreeFocus } from './ui/SemanticTree';
-import type { TreeMemory } from './ui/treeNavigation';
-import { ShortcutsDialog } from './ui/ShortcutsDialog';
-import { LabeledSelect } from './ui/LabeledSelect';
-import { SPEECH_RATES, isSpeaking, isSpeechSupported, speak, stopSpeaking } from './ui/speech';
-import { ToggleButton } from './ui/ToggleButton';
-import { lineRange } from './ui/textPosition';
-import { forSpeech } from './ui/pronunciation';
+import { downloadText } from './ui/lib/download';
+import { describeParseResult } from './ui/speech/announcements';
+import { DiagramEditor } from './ui/editor/DiagramEditor';
+import { DIAGRAM_AREA_ID, DiagramPreview } from './ui/preview/DiagramPreview';
+import { ErrorList } from './ui/editor/ErrorList';
+import { exampleDiagram } from './ui/lib/exampleDiagram';
+import { SemanticTree, type TreeFocus } from './ui/tree/SemanticTree';
+import type { TreeMemory } from './ui/tree/treeNavigation';
+import { ShortcutsDialog } from './ui/components/ShortcutsDialog';
+import { LabeledSelect } from './ui/components/LabeledSelect';
+import {
+  SPEECH_RATES,
+  isSpeaking,
+  isSpeechSupported,
+  speak,
+  stopSpeaking,
+} from './ui/speech/speech';
+import { ToggleButton } from './ui/components/ToggleButton';
+import { lineRange } from './ui/editor/textPosition';
+import { forSpeech } from './ui/speech/pronunciation';
 import {
   loadEnlargePreview,
   loadVoiceEnabled,
@@ -27,7 +33,7 @@ import {
   saveTheme,
   themeNames,
   type Theme,
-} from './ui/preferences';
+} from './ui/lib/preferences';
 
 const EDITOR_ID = 'codigo-diagrama';
 const EXPORT_FILE_NAME = 'diagrama-er.md';
@@ -243,7 +249,6 @@ function App() {
     setHighlight(undefined);
   }
 
-  /** Da árvore para o código: seleciona a linha de origem do item e anuncia qual é. */
   function goToCode(line: number | undefined) {
     if (line === undefined) {
       announce('Este item não tem uma linha no código.');
@@ -264,7 +269,6 @@ function App() {
     );
   }
 
-  /** Seleciona no código o trecho do erro (coluna e tamanho), ou a linha inteira. */
   function selectLine(line: number, column?: number, length?: number) {
     const textarea = textareaRef.current;
     if (!textarea) {
@@ -359,7 +363,6 @@ function App() {
             number={1}
             titleId="titulo-codigo"
             title="Código do diagrama"
-            // Rola quando o editor e a lista de erros não cabem na altura da tela.
             className={`lg:overflow-y-auto lg:border-r-2 ${showPreview ? 'lg:row-span-2' : ''}`}
           >
             <DiagramEditor
@@ -450,11 +453,10 @@ function App() {
       </main>
 
       <footer className="border-t-2 border-line bg-surface px-6 py-2">
-        {/* Região sempre presente no DOM: o leitor de tela só anuncia mudanças em regiões que já existiam. */}
-        {/* Texto visível; o leitor de tela recebe o mesmo texto pelas regiões abaixo. */}
         <p aria-hidden="true" className="font-semibold">
           {announcement.text}
         </p>
+        {/* Sempre no DOM: o leitor de tela só anuncia mudanças em regiões que já existiam. */}
         <p role="status" aria-live="polite" className="sr-only">
           <span key={announcement.id}>{announcement.urgent ? '' : announcement.text}</span>
         </p>

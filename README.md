@@ -78,20 +78,39 @@ uml-acessivel/
 │   ├── gramatica-er.md          # Sintaxe erDiagram aceita, erros e avisos
 │   ├── parser-tecnico.md        # Documentação técnica do núcleo
 │   ├── relatorio-desempenho.md  # Medições (Node e navegador) contra a meta de 500 ms
-│   └── definition-of-done.md    # Critérios de pronto e checklist de acessibilidade
+│   ├── definition-of-done.md    # Critérios de pronto e checklist de acessibilidade
+│   └── qualidade/               # Plano de teste, matriz de risco e casos de teste manuais
 ├── public/                      # Arquivos estáticos (favicon)
 ├── src/
-│   ├── core/                    # Parser, modelo, árvore semântica, narração e exportação (sem React)
-│   ├── ui/                      # Componentes React: árvore, desenho SVG, editor, voz, preferências
+│   ├── core/                    # Núcleo em TypeScript puro (sem React)
+│   │   ├── index.ts             # API pública: a interface importa o núcleo só por aqui
+│   │   ├── model.ts             # Tipos do diagrama, erros e avisos
+│   │   ├── parser/              # Interpretação do texto erDiagram
+│   │   ├── semanticTree/        # Árvore semântica navegável
+│   │   ├── narration/           # Textos lidos pelo leitor de tela e pela voz
+│   │   ├── export/              # Exportação da descrição em Markdown
+│   │   └── fixtures/            # Diagramas de exemplo e de desempenho, com seus testes
+│   ├── ui/                      # Interface em React
+│   │   ├── editor/              # Editor de código e lista de erros
+│   │   ├── tree/                # Árvore WAI-ARIA e navegação por teclado
+│   │   ├── preview/             # Desenho em SVG, layout e zoom
+│   │   ├── speech/              # Voz, pronúncia e anúncios no aria-live
+│   │   ├── components/          # Componentes comuns (seletor, botão alternável, diálogo de atalhos)
+│   │   └── lib/                 # Preferências, download e diagrama de exemplo
 │   ├── bench/                   # Página de medição de desempenho no navegador
 │   ├── App.tsx                  # Componente raiz: painéis, barra de ferramentas e anúncios
 │   ├── main.tsx                 # Ponto de entrada da aplicação
 │   └── index.css                # Tailwind CSS e as cores dos temas
+├── tests/
+│   ├── e2e/                     # Cenários completos sobre a API pública do núcleo
+│   └── acessibilidade/          # axe-core sobre a aplicação inteira
 ├── bench.html                   # Página do benchmark
 ├── eslint.config.js
 ├── vite.config.ts
 └── package.json
 ```
+
+Os testes unitários e de componente ficam ao lado do arquivo que testam (`parser.ts` e `parser.test.ts` na mesma pasta). Em `tests/` ficam só os testes que atravessam o projeto inteiro.
 
 A regra central é que **nada em `core/` importa React**. Assim, o parser e o modelo podem ser testados de forma isolada e reaproveitados. Os detalhes estão na [documentação técnica](docs/parser-tecnico.md).
 

@@ -1,4 +1,4 @@
-export { parseErDiagram } from './parser';
+export { parseErDiagram } from './parser/parser';
 export {
   describeAttribute,
   describeCardinality,
@@ -9,9 +9,9 @@ export {
   describeKey,
   describeRelationship,
   describeRelationshipKind,
-} from './narration';
-export { buildSemanticTree, entityNodeId } from './semanticTree';
-export { exportMarkdown } from './markdownExport';
+} from './narration/narration';
+export { buildSemanticTree, entityNodeId } from './semanticTree/semanticTree';
+export { exportMarkdown } from './export/markdownExport';
 
 export type {
   Attribute,
@@ -27,4 +27,8 @@ export type {
   RelationshipClassification,
   RelationshipKind,
 } from './model';
-export type { SemanticNode, SemanticNodeKind, SemanticReference } from './semanticTree';
+export type {
+  SemanticNode,
+  SemanticNodeKind,
+  SemanticReference,
+} from './semanticTree/semanticTree';
