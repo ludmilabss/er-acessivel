@@ -359,7 +359,8 @@ function App() {
             number={1}
             titleId="titulo-codigo"
             title="Código do diagrama"
-            className={`lg:border-r-2 ${showPreview ? 'lg:row-span-2' : ''}`}
+            // Rola quando o editor e a lista de erros não cabem na altura da tela.
+            className={`lg:overflow-y-auto lg:border-r-2 ${showPreview ? 'lg:row-span-2' : ''}`}
           >
             <DiagramEditor
               id={EDITOR_ID}

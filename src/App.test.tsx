@@ -495,6 +495,35 @@ describe('App', () => {
     });
   });
 
+  describe('numeração das linhas do código', () => {
+    it('mostra um número por linha, escondido do leitor de tela', async () => {
+      const { user, editor } = setup();
+      const gutter = screen.getByTestId('numeracao-linhas');
+
+      expect(gutter.getAttribute('aria-hidden')).toBe('true');
+      expect(editor.getAttribute('wrap')).toBe('off');
+
+      await replaceCode(user, editor, 'erDiagram\n  CLIENTE\n  PEDIDO');
+      expect(gutter.textContent).toBe('123');
+
+      await user.keyboard('{Enter}  PRODUTO');
+      expect(gutter.textContent).toBe('1234');
+    });
+
+    it('destaca o número da linha onde está o cursor', async () => {
+      const { user, editor } = setup();
+      await replaceCode(user, editor, 'erDiagram\n  CLIENTE\n  PEDIDO');
+      const numbers = () => Array.from(screen.getByTestId('numeracao-linhas').children);
+
+      expect(numbers()[2].className).toContain('font-semibold');
+
+      (editor as HTMLTextAreaElement).setSelectionRange(0, 0);
+      await user.keyboard('{ArrowRight}');
+      expect(numbers()[0].className).toContain('font-semibold');
+      expect(numbers()[2].className).not.toContain('font-semibold');
+    });
+  });
+
   describe('exportar descrição (#27)', () => {
     it('baixa a descrição em Markdown e anuncia o arquivo', async () => {
       const { user } = setup();

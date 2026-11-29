@@ -60,6 +60,12 @@ body {
   outline-offset: 2px;
 }
 
+/* No editor, o contorno vai na moldura, que envolve o campo e a numeração das linhas. */
+.editor-frame:focus-within {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
 /*
  * Na árvore, o foco fica no <li>, que também contém os filhos.
  * A moldura vai só na linha do item, para não envolver o grupo inteiro.
