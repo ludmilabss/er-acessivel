@@ -23,7 +23,7 @@ O usuário escreve ou cola o diagrama em texto (sintaxe `erDiagram` do Mermaid) 
 - Narração das propriedades e relacionamentos do elemento focado, pelo leitor de tela e por voz própria opcional (Web Speech API), com velocidade ajustável
 - Diagrama em SVG sincronizado com a árvore: o item focado fica destacado no desenho
 - Zoom do desenho de 50% a 400% e opção de ampliar o desenho
-- Temas visuais: Padrão e Alto Contraste (amarelo sobre preto)
+- Temas visuais: Padrão, Escuro (contraste moderado, para fotofobia) e Alto Contraste (amarelo sobre preto); sem tema salvo, segue a preferência de contraste e de modo escuro do sistema
 - Validação de sintaxe com erros comunicados em texto e anunciados (código, linha e motivo); o editor seleciona o trecho com problema
 - Avisos que não bloqueiam (ex.: chave estrangeira em entidade sem relacionamento)
 - Exportação da descrição do diagrama em Markdown

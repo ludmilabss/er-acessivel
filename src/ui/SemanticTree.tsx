@@ -318,10 +318,15 @@ function renderRowText(
     if (isName) {
       highlighted.add(part);
       return (
-        // A cor de destaque marca só a entidade para onde o Enter leva.
+        // A entidade para onde o Enter leva ganha cor e sublinhado: a cor sozinha não basta
+        // (1.4.1) e some no alto contraste, onde todo texto tem a mesma cor.
         <strong
           key={index}
-          className={`font-mono ${part === targetName ? 'text-accent' : 'text-fg'}`}
+          className={`font-mono ${
+            part === targetName
+              ? 'text-accent underline decoration-2 underline-offset-4'
+              : 'text-fg'
+          }`}
         >
           {part}
         </strong>

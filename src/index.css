@@ -3,21 +3,42 @@
 /*
  * Temas: as cores ficam em variáveis e o Tailwind usa os nomes abaixo
  * (bg-surface, text-muted, border-line…). Trocar de tema = trocar data-theme no <html>.
- * Contraste conferido nos dois temas: texto ≥ 6:1 (WCAG AA pede 4,5:1) e foco ≥ 6:1.
+ * Contraste conferido nos três temas, contra todos os fundos (app-bg, surface, raised):
+ * texto e destaque ≥ 6:1 (WCAG AA pede 4,5:1), foco ≥ 5:1 e divisórias ≥ 3:1 (1.4.11).
+ * Nenhum tema usa branco puro como fundo: fundos claros intensos cansam quem tem fotofobia.
  */
 :root {
   --app-bg: #ebe7df;
   --surface: #f8f6f2;
-  --raised: #ffffff;
+  --raised: #fdfcf9;
   --fg: #1c1b19;
   --muted: #57534c;
-  --line: #d6d0c5;
+  --line: #888072;
   --accent: #8a3f08;
   --accent-fg: #ffffff;
   --focus: #1d4ed8;
   --danger: #9b1c1c;
   --danger-bg: #fdf1f0;
   color-scheme: light;
+}
+
+/*
+ * Escuro: para fotofobia. Contraste moderado (texto ~13:1, sem branco puro sobre preto puro),
+ * que cansa menos e borra menos (halação) do que o amarelo sobre preto do alto contraste.
+ */
+:root[data-theme='dark'] {
+  --app-bg: #141311;
+  --surface: #1c1b19;
+  --raised: #24221f;
+  --fg: #e8e4dc;
+  --muted: #b8b2a7;
+  --line: #7a7367;
+  --accent: #f2a65a;
+  --accent-fg: #141311;
+  --focus: #8ab4f8;
+  --danger: #ffaba3;
+  --danger-bg: #2c1917;
+  color-scheme: dark;
 }
 
 :root[data-theme='contrast'] {
@@ -33,6 +54,28 @@
   --danger: #ffd600;
   --danger-bg: #000000;
   color-scheme: dark;
+}
+
+/*
+ * Modo de cores forçadas (ex.: Alto Contraste do Windows): o navegador troca as cores do
+ * HTML, mas não as do SVG. Apontar as variáveis para as cores do sistema faz o desenho,
+ * o foco e o destaque seguirem o tema escolhido pela pessoa no sistema.
+ */
+@media (forced-colors: active) {
+  :root,
+  :root[data-theme] {
+    --app-bg: Canvas;
+    --surface: Canvas;
+    --raised: Canvas;
+    --fg: CanvasText;
+    --muted: CanvasText;
+    --line: CanvasText;
+    --accent: Highlight;
+    --accent-fg: HighlightText;
+    --focus: Highlight;
+    --danger: CanvasText;
+    --danger-bg: Canvas;
+  }
 }
 
 @theme inline {

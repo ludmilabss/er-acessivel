@@ -122,17 +122,23 @@
 
 ## Persona: Marcela Andrade (baixa visão, fotofobia)
 
-### CT-FE-06 — Alternar para Alto Contraste e medir a razão de contraste
+### CT-FE-06 — Alternar entre os temas Escuro e Alto Contraste e medir a razão de contraste
 
 - **Status:** Executável
 - **Requisito:** RF06, RNF01
 - **Pré-condição:** Aplicação aberta no tema Padrão.
 - **Passos:**
-  1. No seletor "Tema", escolher "Alto contraste".
-  2. Confirmar visualmente o fundo preto com texto amarelo.
+  1. No seletor "Tema", escolher "Escuro".
+  2. Confirmar visualmente o fundo escuro (sem preto puro) com texto claro (sem branco puro), e que o editor, a árvore e o desenho trocaram de cor juntos.
   3. Recarregar a página (F5).
-  4. Usar o [WebAIM Contrast Checker](https://webaim.org/resources/contrastchecker/) para medir a razão entre `#ffd600` (texto/borda) e `#000000` (fundo), e entre as cores do tema Padrão.
-- **Resultado esperado:** Tema lembrado após recarregar. Alto Contraste ≥ 7:1. Tema Padrão ≥ 4,5:1 (WCAG 2.2 AA).
+  4. No seletor "Tema", escolher "Alto contraste".
+  5. Confirmar visualmente o fundo preto com texto amarelo.
+  6. Recarregar a página (F5).
+  7. Usar o [WebAIM Contrast Checker](https://webaim.org/resources/contrastchecker/) para medir as razões abaixo (cores definidas em `src/index.css`):
+     - **Escuro:** texto `#e8e4dc` e texto secundário `#b8b2a7` contra os fundos `#141311`, `#1c1b19` e `#24221f`; divisória `#7a7367` contra os mesmos fundos.
+     - **Alto Contraste:** `#ffd600` (texto/borda) contra `#000000` (fundo).
+     - **Padrão:** texto `#1c1b19` e texto secundário `#57534c` contra os fundos `#ebe7df`, `#f8f6f2` e `#fdfcf9`; divisória `#888072` contra os mesmos fundos.
+- **Resultado esperado:** Cada tema é lembrado após recarregar. Alto Contraste ≥ 7:1. Escuro e Padrão: texto ≥ 4,5:1 (WCAG 2.2 AA, 1.4.3) e divisórias ≥ 3:1 (1.4.11). Valores de referência, calculados pela fórmula da WCAG, para comparar com a medição: Escuro com texto de 12,51 a 14,64:1, texto secundário de 7,53 a 8,81:1 e divisórias de 3,38 a 3,96:1; Padrão com texto de 13,96 a 16,77:1, texto secundário de 6,20 a 7,45:1 e divisórias de 3,17 a 3,81:1; Alto Contraste com 14,87:1.
 - **Navegador:** ____ · **Data:** ____ · **Resultado:** ____
 
 ### CT-FE-07 — Indicador de foco expandido

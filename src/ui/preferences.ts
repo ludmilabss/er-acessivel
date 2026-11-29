@@ -3,10 +3,11 @@
  * O armazenamento pode estar bloqueado (ex.: janela anônima): aí a escolha vale só nesta visita.
  */
 
-export type Theme = 'default' | 'contrast';
+export type Theme = 'default' | 'dark' | 'contrast';
 
 export const themeNames: Readonly<Record<Theme, string>> = {
   default: 'Padrão',
+  dark: 'Escuro',
   contrast: 'Alto contraste',
 };
 
@@ -16,16 +17,22 @@ const ENLARGE_PREVIEW_KEY = 'uml-acessivel:ampliar-desenho';
 const VOICE_KEY = 'uml-acessivel:voz';
 const VOICE_RATE_KEY = 'uml-acessivel:velocidade-voz';
 
-/** Tema salvo; se não houver, segue a preferência de contraste do sistema operacional. */
+/**
+ * Tema salvo; se não houver, segue o sistema operacional: pedir mais contraste vence,
+ * depois o modo escuro.
+ */
 export function loadTheme(): Theme {
   const saved = readSetting(THEME_KEY);
-  if (saved === 'default' || saved === 'contrast') {
-    return saved;
+  if (saved !== null && Object.keys(themeNames).includes(saved)) {
+    return saved as Theme;
   }
 
   try {
     if (window.matchMedia?.('(prefers-contrast: more)').matches) {
       return 'contrast';
+    }
+    if (window.matchMedia?.('(prefers-color-scheme: dark)').matches) {
+      return 'dark';
     }
   } catch {
     // matchMedia indisponível: usa o tema padrão.
