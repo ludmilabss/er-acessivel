@@ -300,7 +300,7 @@ function App() {
       <header className="flex items-center gap-4 border-b-2 border-line bg-raised px-6 py-3">
         <Logo />
         <div>
-          <h1 className="text-2xl font-bold">UML Acessível</h1>
+          <h1 className="text-2xl font-bold">ER Acessível</h1>
           <p className="text-muted">
             Atalhos: Alt+Shift+1, 2 e 3 vão aos painéis · Ctrl+Enter interpreta · Enter segue
             relacionamento

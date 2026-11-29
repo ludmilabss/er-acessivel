@@ -21,4 +21,21 @@ export default defineConfig([
       globals: globals.browser,
     },
   },
+  {
+    files: ['src/core/**/*.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['react', 'react-dom', 'react/*', 'react-dom/*'],
+              message: 'O núcleo não importa React.',
+            },
+            { group: ['**/ui', '**/ui/**'], message: 'O núcleo não depende da interface.' },
+          ],
+        },
+      ],
+    },
+  },
 ]);

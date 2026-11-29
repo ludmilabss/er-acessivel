@@ -1,8 +1,10 @@
-# UML Acessível
+# ER Acessível
 
-Plataforma web para interpretar e navegar diagramas de software por teclado e leitor de tela, pensada para pessoas com deficiência visual (cegueira total e baixa visão) ou sensibilidade à luz.
+[![CI](https://github.com/ludmilabss/er-acessivel/actions/workflows/ci.yml/badge.svg)](https://github.com/ludmilabss/er-acessivel/actions/workflows/ci.yml)
 
-> Projeto acadêmico em desenvolvimento. O MVP cobre **Diagramas Entidade-Relacionamento (ER)**.
+Plataforma web para interpretar e navegar **diagramas Entidade-Relacionamento (ER)** por teclado e leitor de tela, pensada para pessoas com deficiência visual (cegueira total e baixa visão) ou sensibilidade à luz.
+
+> Projeto acadêmico (TCC) em desenvolvimento.
 
 ## O problema
 
@@ -47,8 +49,8 @@ O projeto segue a **WCAG 2.2, nível AA** como base obrigatória. Os testes comb
 Pré-requisitos: [Node.js](https://nodejs.org/) (versão LTS) e Git.
 
 ```bash
-git clone https://github.com/ludmilabss/uml-acessivel.git
-cd uml-acessivel
+git clone https://github.com/ludmilabss/er-acessivel.git
+cd er-acessivel
 npm install
 npm run dev
 ```
@@ -73,7 +75,7 @@ Outros comandos:
 ## Estrutura do repositório
 
 ```text
-uml-acessivel/
+er-acessivel/
 ├── docs/
 │   ├── gramatica-er.md          # Sintaxe erDiagram aceita, erros e avisos
 │   ├── parser-tecnico.md        # Documentação técnica do núcleo
@@ -147,6 +149,10 @@ Mensagens e títulos de PR seguem o padrão `tipo: descrição curta (#issue)`:
 - `refactor`: reorganização de código sem mudar o comportamento
 
 Exemplo: `feat: implementa parser de entidades e atributos (#5)`
+
+### Integração contínua
+
+A cada pull request e a cada push na `main`, o GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) instala o projeto do zero e roda `npm run lint`, `npm run format:check`, `npm test`, `npm run build` e `npm run bench:build`. Se algum falhar, o PR mostra um ❌ e o log aponta o comando e o erro. Para reproduzir antes de abrir o PR, rode os mesmos comandos localmente.
 
 Regras:
 

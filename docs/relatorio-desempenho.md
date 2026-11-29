@@ -10,7 +10,7 @@ O tempo de `parseErDiagram` (texto → modelo, com validação) somado ao de `bu
 
 ## Como foi medido
 
-- Teste automatizado: [`src/core/fixtures/performance.test.ts`](../src/core/fixtures/performance.test.ts). Ele **falha** se alguma execução passar de 500 ms, então a meta é conferida em todo `npm test` (e no CI, quando o #2 estiver pronto).
+- Teste automatizado: [`src/core/fixtures/performance.test.ts`](../src/core/fixtures/performance.test.ts). Ele **falha** se alguma execução passar de 500 ms, então a meta é conferida em todo `npm test` e no CI.
 - Diagramas gerados por [`src/core/fixtures/performanceFixtures.ts`](../src/core/fixtures/performanceFixtures.ts). Cada entidade tem um bloco com `PK`, atributos com comentário entre aspas e `FK`. Há cerca de dois relacionamentos por entidade, um identificador e outro não identificador com rótulo entre aspas.
 - Cada cenário roda **20 vezes** seguidas. O relatório traz a primeira execução (sem aquecimento do JavaScript), a mediana e o máximo.
 - O teste foi repetido 3 vezes. A tabela mostra a pior das 3 rodadas em cada coluna.
