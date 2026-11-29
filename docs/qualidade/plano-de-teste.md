@@ -1,4 +1,4 @@
-# Plano de teste — UML Acessível
+# Plano de teste — ER Acessível
 
 ## 1. Objetivo
 
@@ -29,7 +29,6 @@ Definir o que será testado, como e por quem, cobrindo o que já foi entregue at
 - Testes de usabilidade com usuários reais de leitor de tela — desejável, não bloqueante, conforme a proposta.
 - Suporte a leitores de tela móveis (TalkBack/VoiceOver) — fora de escopo do projeto (RNF04).
 - Medição de contraste de cor automatizada — o axe-core roda com a regra `color-contrast` desligada (`tests/acessibilidade/accessibility.test.tsx`); a verificação é manual (ver matriz de risco).
-- Integração contínua (GitHub Actions) — ainda não existe no repositório.
 
 ### 2.3 Observação sobre o material de referência
 

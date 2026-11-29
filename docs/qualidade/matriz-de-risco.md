@@ -1,4 +1,4 @@
-# Matriz de risco — UML Acessível
+# Matriz de risco — ER Acessível
 
 > Escala de chance e impacto: Baixo / Médio / Alto. Risco = combinação das duas colunas, não é uma multiplicação formal, é o julgamento de QA sobre prioridade de mitigação.
 >
@@ -11,7 +11,7 @@
 | R04 | Meta de contraste do tema Alto Contraste (≥ 7:1) e dos temas Padrão e Escuro (AA, 4,5:1) não é medida automaticamente — o axe-core continua rodando com a regra `color-contrast` desligada | Média | Alto | **Alto** | Aberto (sem mudança) | RNF01 | Verificação manual com ferramenta externa de contraste | CT-FE-06 |
 | R05 | O requisito de UX pede contorno de foco de 4px; o CSS (`.tree-item:focus > .tree-row`, `.focus-ring`) ainda usa 3px — `src/index.css` não mudou neste merge | Alta | Médio | **Médio** | Aberto (sem mudança) | RNF01 | Caso de teste manual mede o contorno; se divergir, abre-se bug, não se ajusta a expectativa | CT-FE-07 |
 | R06 | Equipe ainda não executou nenhum roteiro completo com NVDA | Alta | Alto | **Alto** | Aberto, porém mais crítico | RNF01, RF03 | Com voz, SVG e exportação agora implementados, o roteiro completo do Lucas (CT-FE-01 a CT-FE-05, mais voz) finalmente pode ser executado de ponta a ponta — prioridade máxima desta rodada | CT-FE-01 a CT-FE-05, CT-FE-12 |
-| R07 | Não há integração contínua (GitHub Actions) configurada | Média | Médio | **Médio** | Aberto (sem mudança) | Processo | `.github/workflows` continua inexistente após o merge; risco registrado, recomenda-se abrir issue própria | — |
+| R07 | Não há integração contínua (GitHub Actions) configurada | — | — | — | **Resolvido** | Processo | `.github/workflows/ci.yml` roda lint, formatação, testes e build em todo pull request e push na `main` | — |
 | R08 | Diagramas grandes com erros de sintaxe misturados podem não ter sido medidos em desempenho | Baixa | Baixo | **Baixo** | Aberto (sem mudança) | RNF02 | Aceito pelo time conforme limitação documentada em `docs/relatorio-desempenho.md` (agora também com medição no navegador, `src/bench/`) | — |
 | R09 | RF07 (sons por cardinalidade) e RF08 (exportar Markdown) não implementados | Alta (RF07) / — (RF08) | Baixo | **Baixo** (RF07) / **Resolvido** (RF08) | Parcialmente resolvido | RF07, RF08 | RF08 implementado (`src/core/export/markdownExport.ts`, botão "Exportar descrição (.md)"): caso de teste desbloqueado. RF07 (sons por tipo de relacionamento) continua sem nenhuma implementação encontrada no código (sem `AudioContext`/osciladores) | CT-FE-18 (desbloqueado) · CT-FE-17 (ainda bloqueado) |
 | R10 | Compatibilidade entre navegadores (RNF04) ainda não verificada formalmente nos três navegadores alvo | Média | Médio | **Médio** | Aberto, escopo maior | RNF04 | Roteiro de fumaça (Gustavo) agora precisa cobrir também voz, SVG e exportação nos três navegadores | CT-FE-16 |
