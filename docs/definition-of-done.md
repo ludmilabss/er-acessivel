@@ -30,7 +30,7 @@
 
 **Foco e visual**
 
-- [ ] Foco sempre visível, nos dois temas (Padrão e Alto contraste)
+- [ ] Foco sempre visível, nos três temas (Padrão, Escuro e Alto contraste)
 - [ ] Contraste do texto de pelo menos 4,5:1 (o projeto usa 6:1 ou mais) e de bordas e foco de pelo menos 3:1
 - [ ] Informação não depende só de cor (texto, ícone, forma ou espessura junto)
 - [ ] Texto com pelo menos 16 px
@@ -49,6 +49,6 @@
 
 1. Recarregue a página e use só o teclado: Tab até a árvore, setas, Enter num relacionamento, Shift + Enter para ir ao código.
 2. Provoque um erro de sintaxe, interprete com Ctrl + Enter (Cmd + Enter no Mac) e ouça o anúncio; ative o erro e confira onde o cursor para.
-3. Troque o tema para Alto contraste e confira foco e contraste.
+3. Troque o tema para Escuro e depois para Alto contraste e confira foco e contraste em cada um.
 4. Amplie o navegador para 400% e confira que não há rolagem para os lados.
 5. Repita os passos 1 e 2 com VoiceOver e com NVDA.

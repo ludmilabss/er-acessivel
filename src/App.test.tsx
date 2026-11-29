@@ -111,6 +111,43 @@ describe('App', () => {
     expect(document.documentElement.dataset.theme).toBe('contrast');
   });
 
+  it('troca para o tema escuro e lembra a escolha', async () => {
+    const { user } = setup();
+
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Tema' }), 'Escuro');
+    expect(document.documentElement.dataset.theme).toBe('dark');
+
+    cleanup();
+    render(<App />);
+    expect(document.documentElement.dataset.theme).toBe('dark');
+  });
+
+  it('sem tema salvo, segue o modo escuro do sistema', () => {
+    const matchMedia = vi.fn((query: string) => ({
+      matches: query === '(prefers-color-scheme: dark)',
+    }));
+    vi.stubGlobal('matchMedia', matchMedia);
+    try {
+      setup();
+      expect(document.documentElement.dataset.theme).toBe('dark');
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('sem tema salvo, pedir mais contraste vence o modo escuro', () => {
+    vi.stubGlobal(
+      'matchMedia',
+      vi.fn(() => ({ matches: true })),
+    );
+    try {
+      setup();
+      expect(document.documentElement.dataset.theme).toBe('contrast');
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it('mostra na barra de status a narração do item focado na árvore', async () => {
     const { user } = setup();
 

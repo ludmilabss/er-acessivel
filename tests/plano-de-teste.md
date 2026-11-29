@@ -16,7 +16,7 @@ Definir o que será testado, como e por quem, cobrindo o que já foi entregue at
 - **(atualizado)** Renderização SVG do diagrama, sincronizada com o foco da árvore, zoom de 50% a 400% e modo "Ampliar desenho" (RF05 — `src/ui/DiagramPreview.tsx`, `src/ui/diagramLayout.ts`).
 - **(atualizado)** Narração por Web Speech API, com controle de velocidade (RF04 — `src/ui/speech.ts`).
 - **(atualizado)** Exportação da descrição do diagrama em Markdown (RF08 — `src/core/markdownExport.ts`).
-- Temas Padrão e Alto Contraste (`src/index.css`, `src/ui/preferences.ts`), incluindo persistência da escolha.
+- Temas Padrão, Escuro e Alto Contraste (`src/index.css`, `src/ui/preferences.ts`), incluindo persistência da escolha.
 - Validação de sintaxe e comunicação de erro em texto, com seleção do trecho exato do problema quando conhecido (RF09 — `src/ui/ErrorList.tsx`, `src/ui/DiagramEditor.tsx`) **(atualizado)**.
 - Desempenho do parser (RNF02 — meta de 500 ms), já medido em [`docs/relatorio-desempenho.md`](../docs/relatorio-desempenho.md), agora também no navegador (`src/bench/`).
 - Checagem automatizada de acessibilidade com axe-core (estrutura e papéis ARIA; cor fica fora, ver item 2.2).
@@ -25,7 +25,7 @@ Definir o que será testado, como e por quem, cobrindo o que já foi entregue at
 
 - Sinais sonoros por tipo de cardinalidade (RF07) — nenhuma implementação encontrada no código após o merge da main (sem `AudioContext`, osciladores ou arquivos de áudio); previsto para a Entrega 6 (08/12/2026).
 - Aviso visível quando a Web Speech API existe mas não há nenhuma voz em português (RF04, parcial) — hoje só há aviso quando a API inteira não existe. Ver risco R03 na matriz de risco.
-- Diagramas de Sequência, Casos de Uso e Estado, temas Escuro Profundo e Sépia — fora do MVP ER atual.
+- Diagramas de Sequência, Casos de Uso e Estado, tema Sépia — fora do MVP ER atual.
 - Testes de usabilidade com usuários reais de leitor de tela — desejável, não bloqueante, conforme a proposta.
 - Suporte a leitores de tela móveis (TalkBack/VoiceOver) — fora de escopo do projeto (RNF04).
 - Medição de contraste de cor automatizada — o axe-core roda com a regra `color-contrast` desligada (`src/accessibility.test.tsx`); a verificação é manual (ver matriz de risco).
@@ -83,7 +83,7 @@ A suíte de ponta a ponta criada nesta entrega (`tests/e2e/`) não repete os tes
 | RF03 | Navegação completa por setas do teclado | Alta | Pronto | Automatizado (componente) + manual |
 | RF04 | Narração por síntese de voz | Alta | **Pronto, com ressalva** (sem aviso quando falta voz pt-BR especificamente) | Manual (CT-FE-12, CT-FE-13) |
 | RF05 | Sincronização do foco com o SVG | Média | **Pronto** (zoom 50–400%, centralização suave, "ajustar à área") | Manual (CT-FE-09 a CT-FE-11) |
-| RF06 | Alternância de temas visuais | Média | Pronto (Padrão/Alto Contraste) | Automatizado + manual |
+| RF06 | Alternância de temas visuais | Média | Pronto (Padrão/Escuro/Alto Contraste) | Automatizado + manual |
 | RF07 | Sons por tipo de relacionamento | Baixa | Não implementado | Bloqueado |
 | RF08 | Exportar estrutura em Markdown | Baixa | **Pronto** | Manual (CT-FE-18) |
 | RF09 | Validação de sintaxe com erro textual/sonoro, mais aviso W01 (não bloqueante) | Alta | Pronto (textual, com seleção do trecho exato); sonoro depende de RF04 | Automatizado (núcleo) + manual (textual) |

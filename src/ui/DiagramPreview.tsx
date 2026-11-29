@@ -26,6 +26,8 @@ export const DIAGRAM_AREA_ID = 'area-diagrama';
 
 /** Níveis de zoom; "fit" desenha o diagrama inteiro dentro da área. */
 const ZOOM_LEVELS = [0.5, 0.75, 1, 1.25, 1.5, 2, 2.5, 3, 4];
+/** Distância entre a caixa da entidade destacada e a moldura externa (cabe na margem do layout). */
+const ACTIVE_FRAME_GAP = 7;
 type Zoom = 'fit' | number;
 
 function percent(scale: number): string {
@@ -190,7 +192,7 @@ export function DiagramPreview({
                 <path
                   d={relationship.path}
                   fill="none"
-                  strokeWidth={active ? 4 : 2}
+                  strokeWidth={active ? 5 : 2}
                   strokeDasharray={relationship.identifying ? undefined : '7 5'}
                   className={active ? 'stroke-focus' : 'stroke-fg'}
                 />
@@ -218,6 +220,20 @@ export function DiagramPreview({
             const { box } = entity;
             return (
               <g key={entity.name} data-entity={entity.name} data-highlighted={active || undefined}>
+                {active && (
+                  // Moldura dupla: o destaque se vê pela forma, não só pela cor. No alto
+                  // contraste o foco (branco) e o traço comum (amarelo) diferem pouco em luminância.
+                  <rect
+                    x={box.x - ACTIVE_FRAME_GAP}
+                    y={box.y - ACTIVE_FRAME_GAP}
+                    width={box.width + ACTIVE_FRAME_GAP * 2}
+                    height={box.height + ACTIVE_FRAME_GAP * 2}
+                    rx={7}
+                    fill="none"
+                    strokeWidth={3}
+                    className="stroke-focus"
+                  />
+                )}
                 <rect
                   x={box.x}
                   y={box.y}
