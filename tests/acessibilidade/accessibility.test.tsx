@@ -10,7 +10,7 @@ afterEach(() => {
   localStorage.clear();
 });
 
-/** Roda o axe-core na página. O contraste de cor não é medido no jsdom (fica para o teste manual). */
+/** Roda o axe-core na página. O contraste não é medido no jsdom; ele fica em contraste.test.ts. */
 async function axeViolations(container: Element) {
   const results = await axe.run(container, { rules: { 'color-contrast': { enabled: false } } });
   return results.violations.map((violation) => `${violation.id}: ${violation.help}`);
