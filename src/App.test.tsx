@@ -3,8 +3,8 @@ import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import App from './App';
-import { exampleDiagram } from './ui/exampleDiagram';
-import { installSpeechMock, removeSpeechMock } from './ui/speechMock';
+import { exampleDiagram } from './ui/lib/exampleDiagram';
+import { installSpeechMock, removeSpeechMock } from './ui/speech/speechMock';
 
 afterEach(() => {
   cleanup();
@@ -335,7 +335,6 @@ describe('App', () => {
     await user.click(screen.getByRole('button', { name: 'Interpretar diagrama' }));
     expect(speech.lastText()).toMatch(/^Diagrama interpretado\./);
 
-    // A escolha fica salva.
     cleanup();
     render(<App />);
     expect(screen.getByRole('button', { name: 'Voz' }).getAttribute('aria-pressed')).toBe('true');

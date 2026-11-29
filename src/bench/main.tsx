@@ -7,9 +7,9 @@
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import { buildSemanticTree, parseErDiagram } from '../core';
-import { generateDiagram, performanceScenarios } from '../core/performanceFixtures';
-import { DiagramPreview } from '../ui/DiagramPreview';
-import { SemanticTree } from '../ui/SemanticTree';
+import { generateDiagram, performanceScenarios } from '../core/fixtures/performanceFixtures';
+import { DiagramPreview } from '../ui/preview/DiagramPreview';
+import { SemanticTree } from '../ui/tree/SemanticTree';
 
 const RUNS = 20;
 
