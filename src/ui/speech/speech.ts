@@ -21,6 +21,29 @@ function pickVoice(): SpeechSynthesisVoice | undefined {
 }
 
 /**
+ * Se o sistema tem alguma voz em português. 'unknown' enquanto a lista de vozes não carregou:
+ * no Chrome ela começa vazia e chega depois, pelo evento voiceschanged.
+ */
+export type PortugueseVoiceStatus = 'available' | 'missing' | 'unknown';
+
+export function portugueseVoiceStatus(): PortugueseVoiceStatus {
+  if (!isSpeechSupported() || window.speechSynthesis.getVoices().length === 0) {
+    return 'unknown';
+  }
+  return pickVoice() ? 'available' : 'missing';
+}
+
+/** Avisa quando a lista de vozes muda. Devolve a função que cancela o aviso. */
+export function onVoicesChanged(listener: () => void): () => void {
+  if (!isSpeechSupported()) {
+    return () => {};
+  }
+  const synthesis = window.speechSynthesis;
+  synthesis.addEventListener('voiceschanged', listener);
+  return () => synthesis.removeEventListener('voiceschanged', listener);
+}
+
+/**
  * Fala o texto, interrompendo o que estiver sendo falado: ao mudar de item, a fala anterior
  * não deve acumular. Usa o mesmo ajuste de pronúncia do leitor de tela.
  */

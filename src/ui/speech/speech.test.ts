@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from 'vitest';
-import { isSpeechSupported, speak, stopSpeaking } from './speech';
+import { isSpeechSupported, portugueseVoiceStatus, speak, stopSpeaking } from './speech';
 import { installSpeechMock, removeSpeechMock } from './speechMock';
 
 afterEach(removeSpeechMock);
@@ -29,6 +29,17 @@ describe('speech', () => {
     ]);
     speak('olá', 1);
     expect(spoken[0].voice?.name).toBe('Luciana');
+  });
+
+  it('diz se há voz em português, e não decide antes de a lista de vozes carregar', () => {
+    const { loadVoices } = installSpeechMock();
+    expect(portugueseVoiceStatus()).toBe('unknown');
+
+    loadVoices([{ lang: 'en-US', name: 'Samantha' }]);
+    expect(portugueseVoiceStatus()).toBe('missing');
+
+    loadVoices([{ lang: 'pt-PT', name: 'Joana' }]);
+    expect(portugueseVoiceStatus()).toBe('available');
   });
 
   it('não faz nada quando o navegador não tem síntese de voz', () => {

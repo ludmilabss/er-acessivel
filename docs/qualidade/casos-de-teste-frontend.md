@@ -20,7 +20,8 @@
 | Status | Significado |
 |---|---|
 | Executável | Pode ser testado nesta branch, funcionalidade já implementada |
-| Bloqueado | Depende de funcionalidade ainda não implementada (RF07, ver matriz de risco) |
+| Bloqueado | Depende de funcionalidade ainda não implementada |
+| Cancelado | O requisito foi retirado do escopo; o caso fica registrado só como histórico |
 
 ---
 
@@ -108,14 +109,14 @@
 
 ### CT-FE-13 — Aviso visível quando não há voz pt-BR
 
-- **Status:** Executável, mas **risco identificado** (ver matriz de risco R03)
+- **Status:** Executável
 - **Requisito:** RF04
 - **Pré-condição:** Dois cenários a testar separadamente:
   - (a) navegador sem nenhum suporte a Web Speech API;
   - (b) navegador com Web Speech API, mas sem nenhuma voz em português instalada no sistema operacional.
 - **Passos:** Em cada cenário, abrir a aplicação e observar a barra superior de controles.
-- **Resultado esperado esperado pela proposta:** Aviso visível informando a limitação em ambos os cenários.
-- **Resultado real observado no código:** No cenário (a), aparece o texto "Voz indisponível neste navegador" (confirmar). No cenário (b), **não há aviso**: `pickVoice()` (em `src/ui/speech/speech.ts`) cai silenciosamente para a voz padrão do sistema, sem nenhum texto informando a ausência de voz em pt-BR. **Se confirmado, registrar como falha/bug, não ajustar a expectativa** — é uma divergência real do requisito.
+- **Passos adicionais no cenário (b):** ligar o botão "Voz".
+- **Resultado esperado:** Aviso visível informando a limitação em ambos os cenários. (a): o texto "Voz indisponível neste navegador" no lugar do botão "Voz". (b): ao ligar a voz, o texto "Sem voz em português neste sistema: a fala usa a voz padrão" aparece ao lado do botão, e o anúncio "Voz ligada." também diz isso. Com alguma voz em português instalada (pt-BR ou pt-PT), o aviso não aparece.
 - **Navegador:** ____ · **Data:** ____ · **Resultado:** ____
 
 ---
@@ -149,7 +150,7 @@
 - **Passos:**
   1. Navegar por Tab/setas até qualquer item com foco visível.
   2. Inspecionar a borda de foco via DevTools.
-- **Resultado esperado:** Contorno nitidamente visível. **Atenção:** o CSS (`src/index.css`, inalterado neste merge) usa `outline: 3px`/`border-[3px]`, não 4px. Registrar o valor real; se divergir de 4px, é falha (risco R05), não se ajusta a expectativa.
+- **Resultado esperado:** Contorno nitidamente visível, de 4px: `outline: 4px` nos controles (`.focus-ring`) e no editor (`.editor-frame`), e borda de 4px na linha focada da árvore (`border-4`).
 - **Navegador:** ____ · **Data:** ____ · **Resultado:** ____
 
 ### CT-FE-08 — Zoom do navegador sem quebra de layout
@@ -168,7 +169,7 @@
 - **Passos:**
   1. Navegar a árvore até uma entidade ou relacionamento.
   2. Observar o elemento correspondente no painel 3 (SVG).
-- **Resultado esperado:** O elemento correspondente no SVG é destacado (`highlight` em `src/ui/preview/DiagramPreview.tsx`). Medir a espessura e a cor do contorno (o requisito original pede amarelo fluorescente de 4px — confirmar se bate, mesma ressalva do CT-FE-07).
+- **Resultado esperado:** O elemento correspondente no SVG é destacado (`highlight` em `src/ui/preview/DiagramPreview.tsx`). Medir a espessura do contorno: traço de 4 a 5 no desenho a 100% (o traço acompanha o zoom do desenho). A cor segue o tema (azul no Padrão e no Escuro, branco no Alto Contraste), e não o amarelo fluorescente do requisito original: no Alto Contraste o texto já é amarelo, e um foco amarelo não se distinguiria dele.
 - **Navegador:** ____ · **Data:** ____ · **Resultado:** ____
 
 ### CT-FE-10 — Centralização suave do elemento focado
@@ -276,23 +277,23 @@
 
 ---
 
-## Funcionalidades ainda bloqueadas (RF07 — Entrega 6)
+## Requisitos retirados do escopo
 
 ### CT-FE-17 — Som distinto por tipo de cardinalidade/relação (RF07)
 
-- **Status:** Bloqueado — nenhuma implementação encontrada no código (sem `AudioContext`, osciladores ou arquivos de áudio) após o merge da main
+- **Status:** Cancelado — RF07 foi retirado do escopo: a narração já diz o tipo do relacionamento, e o som não acrescentava informação (ver README e risco R09)
 - **Requisito:** RF07
 - **Passos (a executar quando disponível):** Navegar por relacionamentos de diferentes classificações e ouvir o som correspondente.
 - **Resultado esperado:** Sons distintos e consistentes por tipo.
-- **Navegador:** ____ · **Data:** ____ · **Resultado:** Bloqueado
+- **Navegador:** — · **Data:** — · **Resultado:** Cancelado
 
-### CT-FE-19 — Roteiro NVDA completo (navegação + voz + sons)
+### CT-FE-19 — Roteiro NVDA completo (navegação + voz)
 
-- **Status:** Parcialmente desbloqueado — navegação e voz já são executáveis (CT-FE-01 a CT-FE-05, CT-FE-12); falta só a parte de sons (RF07)
-- **Requisito:** RNF01, RF04, RF07
-- **Passos:** Repetir CT-FE-01 a CT-FE-05 com a narração por voz ativa, verificando que NVDA e a narração própria da aplicação não se sobrepõem de forma confusa. A parte de sons de relacionamento fica bloqueada até RF07 existir.
+- **Status:** Executável
+- **Requisito:** RNF01, RF04
+- **Passos:** Repetir CT-FE-01 a CT-FE-05 com a narração por voz ativa, verificando que NVDA e a narração própria da aplicação não se sobrepõem de forma confusa.
 - **Resultado esperado:** NVDA e a voz da aplicação convivem sem sobreposição confusa.
-- **Navegador:** ____ · **Data:** ____ · **Resultado:** Parcial
+- **Navegador:** ____ · **Data:** ____ · **Resultado:** ____
 
 ---
 
@@ -312,11 +313,11 @@
 | CT-FE-10 | Marcela | RF05 | Executável | |
 | CT-FE-11 | Marcela | RF05 | Executável | |
 | CT-FE-12 | Lucas/geral | RF04 | Executável | |
-| CT-FE-13 | Lucas/geral | RF04 | Executável · risco identificado | |
+| CT-FE-13 | Lucas/geral | RF04 | Executável | |
 | CT-FE-14 | Felipe | RF02, RF03 | Executável | |
 | CT-FE-15 | Felipe | RF02, RF03 | Executável | |
 | CT-FE-16 | Gustavo | RNF04 | Executável | |
-| CT-FE-17 | geral | RF07 | Bloqueado | |
+| CT-FE-17 | geral | RF07 | Cancelado | — |
 | CT-FE-18 | geral | RF08 | Executável | |
-| CT-FE-19 | Lucas | RNF01, RF04, RF07 | Parcial | |
+| CT-FE-19 | Lucas | RNF01, RF04 | Executável | |
 | CT-FE-20 | geral | RF09 (W01) | Executável (novo) | |

@@ -14,6 +14,8 @@ import {
   SPEECH_RATES,
   isSpeaking,
   isSpeechSupported,
+  onVoicesChanged,
+  portugueseVoiceStatus,
   speak,
   stopSpeaking,
 } from './ui/speech/speech';
@@ -68,6 +70,8 @@ function App() {
   const speechSupported = isSpeechSupported();
   const [voiceEnabled, setVoiceEnabled] = useState(() => speechSupported && loadVoiceEnabled());
   const [voiceRate, setVoiceRate] = useState(() => loadVoiceRate(SPEECH_RATES));
+  const [voiceStatus, setVoiceStatus] = useState(portugueseVoiceStatus);
+  const missingPortugueseVoice = voiceStatus === 'missing';
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
@@ -97,6 +101,8 @@ function App() {
     saveVoiceRate(voiceRate);
   }, [voiceRate]);
 
+  useEffect(() => onVoicesChanged(() => setVoiceStatus(portugueseVoiceStatus())), []);
+
   // Esc cala a voz em qualquer lugar da página (sem impedir o Esc de fechar o diálogo).
   useEffect(() => {
     if (!voiceEnabled) {
@@ -122,7 +128,9 @@ function App() {
   function toggleVoice() {
     const next = !voiceEnabled;
     setVoiceEnabled(next);
-    const text = next ? 'Voz ligada.' : 'Voz desligada.';
+    const text = next
+      ? `Voz ligada.${missingPortugueseVoice ? ` ${MISSING_VOICE_TEXT}.` : ''}`
+      : 'Voz desligada.';
     setAnnouncement((current) => ({ id: current.id + 1, text, urgent: false }));
     if (next) {
       speak(text, voiceRate);
@@ -337,6 +345,9 @@ function App() {
                 onChange={(value) => changeVoiceRate(Number(value))}
               />
             )}
+            {voiceEnabled && missingPortugueseVoice && (
+              <span className="text-muted">{MISSING_VOICE_TEXT}</span>
+            )}
           </>
         ) : (
           <span className="text-muted">Voz indisponível neste navegador</span>
@@ -496,6 +507,8 @@ function Panel({ number, titleId, title, className = '', children }: PanelProps)
     </section>
   );
 }
+
+const MISSING_VOICE_TEXT = 'Sem voz em português neste sistema: a fala usa a voz padrão';
 
 /** Ex.: 1.25 → "1,25". Sem "x", que a voz leria como "xis". */
 function rateLabel(rate: number): string {
