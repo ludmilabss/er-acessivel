@@ -99,13 +99,13 @@ body {
 
 /* Indicador de foco grosso e com contraste, visível também com zoom e baixa visão. */
 .focus-ring:focus-visible {
-  outline: 3px solid var(--focus);
+  outline: 4px solid var(--focus);
   outline-offset: 2px;
 }
 
 /* No editor, o contorno vai na moldura, que envolve o campo e a numeração das linhas. */
 .editor-frame:focus-within {
-  outline: 3px solid var(--focus);
+  outline: 4px solid var(--focus);
   outline-offset: 2px;
 }
 

@@ -217,7 +217,7 @@ export function SemanticTree({
         {/* Só visual: o leitor de tela lê o aria-label do item e não deve parar neste texto. */}
         <span
           aria-hidden="true"
-          className="tree-row flex cursor-pointer items-baseline gap-2 rounded-sm border-[3px] border-transparent py-0.5 pr-2"
+          className="tree-row flex cursor-pointer items-baseline gap-2 rounded-sm border-4 border-transparent py-0.5 pr-2"
           style={{ paddingLeft: `${(level - 1) * 1.25 + 0.25}rem` }}
         >
           <span className="w-4 shrink-0 text-center">{rowMarker(node, isExpanded)}</span>

@@ -234,7 +234,7 @@ export function DiagramPreview({
                     height={box.height + ACTIVE_FRAME_GAP * 2}
                     rx={7}
                     fill="none"
-                    strokeWidth={3}
+                    strokeWidth={4}
                     className="stroke-focus"
                   />
                 )}
@@ -287,7 +287,7 @@ export function DiagramPreview({
                           height={row.height}
                           rx={3}
                           fill="none"
-                          strokeWidth={3}
+                          strokeWidth={4}
                           className="stroke-focus"
                         />
                       )}
@@ -336,7 +336,7 @@ function CardinalityMark({ end, active }: { end: RelationshipEnd; active: boolea
       transform={`translate(${end.point.x} ${end.point.y}) rotate(${degrees})`}
       data-cardinality={end.cardinality}
       fill="none"
-      strokeWidth={active ? 3 : 2}
+      strokeWidth={active ? 4 : 2}
       className={active ? 'stroke-focus' : 'stroke-fg'}
     >
       {max === 'many' ? <path d="M 0 -8 L 14 0 L 0 8 M 0 0 L 14 0" /> : <path d="M 8 -8 L 8 8" />}
