@@ -1,5 +1,5 @@
 /**
- * Preferências de quem usa a aplicação, salvas no navegador.
+ * Preferências de quem usa a aplicação e o último diagrama, salvos no navegador.
  * O armazenamento pode estar bloqueado (ex.: janela anônima): aí a escolha vale só nesta visita.
  */
 
@@ -16,6 +16,7 @@ const SHOW_PREVIEW_KEY = 'uml-acessivel:mostrar-visualizacao';
 const ENLARGE_PREVIEW_KEY = 'uml-acessivel:ampliar-desenho';
 const VOICE_KEY = 'uml-acessivel:voz';
 const VOICE_RATE_KEY = 'uml-acessivel:velocidade-voz';
+const DIAGRAM_KEY = 'uml-acessivel:diagrama';
 
 /**
  * Tema salvo; se não houver, segue o sistema operacional: pedir mais contraste vence,
@@ -79,6 +80,15 @@ export function loadVoiceRate(allowed: readonly number[]): number {
 
 export function saveVoiceRate(rate: number): void {
   writeSetting(VOICE_RATE_KEY, String(rate));
+}
+
+/** Código salvo na última visita (inclusive vazio, se a pessoa limpou o editor), ou o padrão. */
+export function loadDiagram(fallback: string): string {
+  return readSetting(DIAGRAM_KEY) ?? fallback;
+}
+
+export function saveDiagram(source: string): void {
+  writeSetting(DIAGRAM_KEY, source);
 }
 
 function readSetting(key: string): string | null {

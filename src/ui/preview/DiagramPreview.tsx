@@ -24,6 +24,8 @@ interface DiagramPreviewProps {
   readonly onToggleEnlarge?: () => void;
   /** Texto para a região aria-live (ex.: o novo nível de zoom). */
   readonly onAnnounce?: (text: string) => void;
+  /** Texto no lugar do desenho quando não há diagrama; o padrão fala em erros de sintaxe. */
+  readonly emptyText?: string;
 }
 
 /** Id da área do desenho, para o atalho Alt + Shift + 3 levar o foco até ela. */
@@ -49,6 +51,7 @@ export function DiagramPreview({
   enlarged = false,
   onToggleEnlarge,
   onAnnounce,
+  emptyText,
 }: DiagramPreviewProps) {
   const layout = useMemo(() => (diagram ? layoutDiagram(diagram) : undefined), [diagram]);
   const [zoom, setZoom] = useState<Zoom>('fit');
@@ -107,7 +110,11 @@ export function DiagramPreview({
   }
 
   if (!diagram || !layout) {
-    return <p className="text-muted">Corrija os erros de sintaxe para ver o diagrama.</p>;
+    return (
+      <p className="text-muted">
+        {emptyText ?? 'Corrija os erros de sintaxe para ver o diagrama.'}
+      </p>
+    );
   }
 
   const zoomButton =

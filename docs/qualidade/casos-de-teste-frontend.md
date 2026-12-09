@@ -2,7 +2,7 @@
 
 > Ambientes alvo: Chrome, Firefox e Edge, desktop (RNF04). Casos marcados **NVDA** exigem o leitor de tela NVDA ativo no Windows.
 >
-> Diagrama de exemplo usado nos casos, salvo indicação contrária (é o que já abre por padrão em `src/ui/lib/exampleDiagram.ts`, e corresponde ao fixture "E-commerce (Cenário 1)" em `src/core/fixtures/exampleDiagrams.ts`):
+> Diagrama de exemplo usado nos casos, salvo indicação contrária (é o que abre na primeira visita, em `src/ui/lib/exampleDiagram.ts`, e corresponde ao fixture "E-commerce (Cenário 1)" em `src/core/fixtures/exampleDiagrams.ts`):
 >
 > ```
 > erDiagram
@@ -14,6 +14,8 @@
 >   ITEM_PEDIDO { int pedido_id PK, FK  int produto_id PK, FK  int quantidade }
 >   PRODUTO { int id PK  string nome  decimal preco }
 > ```
+>
+> Como o código fica salvo no navegador, quem já usou a aplicação reabre com o último código. Para começar um caso a partir do exemplo, ative "Carregar exemplo" no painel 1.
 
 ## Legenda de status
 
@@ -35,7 +37,7 @@
 - **Passos:**
   1. Com NVDA lendo a página, usar Tab (o primeiro item é o link oculto "Ir para a árvore", que só aparece com foco — WCAG 2.4.1).
   2. Pressionar Alt+Shift+1 para ir direto ao campo "Código do diagrama" de qualquer lugar da página.
-  3. Confirmar que o diagrama de exemplo já está preenchido.
+  3. Confirmar que o diagrama de exemplo já está preenchido (se não estiver, ativar "Carregar exemplo").
   4. Pressionar Ctrl+Enter (ou ativar o botão "Interpretar diagrama" via teclado).
   5. Ouvir o anúncio na região de status.
 - **Resultado esperado:** NVDA anuncia algo como "Diagrama interpretado. Diagrama ER com 4 entidades e 3 relacionamentos. A árvore foi atualizada." A árvore do painel 2 passa a ter conteúdo navegável.
@@ -260,6 +262,23 @@
 
 ---
 
+## Geral — Código salvo, limpar e carregar exemplo (novo)
+
+### CT-FE-21 — Reabrir com o último código, limpar e carregar o exemplo
+
+- **Status:** Executável (novo)
+- **Requisito:** RF01 (adjacente)
+- **Pré-condição:** Aplicação aberta, sem uso de mouse.
+- **Passos:**
+  1. No campo de código, apagar o exemplo e digitar um diagrama próprio. Recarregar a página (F5).
+  2. Ativar "Limpar código" e, no diálogo de confirmação, escolher Cancelar. Depois, repetir e escolher OK.
+  3. Recarregar a página.
+  4. Ativar "Carregar exemplo".
+- **Resultado esperado:** No passo 1, a página reabre com o diagrama próprio já interpretado. No passo 2, Cancelar mantém o código; OK apaga o código, leva o foco ao campo e anuncia "Editor limpo."; sem mostrar erro de sintaxe, a árvore e a visualização passam a dizer "O editor está vazio: escreva ou cole um diagrama, ou ative "Carregar exemplo"." No passo 3, o campo reabre vazio, também sem erro. No passo 4, o exemplo volta sem pedir confirmação (o campo estava vazio), é interpretado, e o anúncio começa com "Exemplo carregado. Diagrama interpretado." O diálogo de confirmação é lido pelo leitor de tela.
+- **Navegador:** ____ · **Data:** ____ · **Resultado:** ____
+
+---
+
 ## Persona: Prof. Gustavo Pinheiro (sem necessidades específicas — fumaça multi-navegador)
 
 ### CT-FE-16 — Fluxo mínimo em Chrome, Firefox e Edge
@@ -267,7 +286,7 @@
 - **Status:** Executável
 - **Requisito:** RNF04
 - **Passos (repetir em cada navegador):**
-  1. Abrir a aplicação; confirmar diagrama de exemplo interpretado, painéis visíveis.
+  1. Abrir a aplicação; confirmar diagrama de exemplo interpretado, painéis visíveis (se outro código aparecer, ativar "Carregar exemplo").
   2. Editar o código e interpretar com Ctrl+Enter.
   3. Abrir o diálogo de atalhos (`ShortcutsDialog`) e conferir que os atalhos aparecem por extenso, incluindo os novos Alt+Shift+1/2/3 e Shift+Enter.
   4. Ocultar e mostrar "Visualização" e "Ampliar desenho", conferindo que o foco e os grupos abertos da árvore não se perdem.
@@ -321,3 +340,4 @@
 | CT-FE-18 | geral | RF08 | Executável | |
 | CT-FE-19 | Lucas | RNF01, RF04 | Executável | |
 | CT-FE-20 | geral | RF09 (W01) | Executável (novo) | |
+| CT-FE-21 | geral | RF01 (adjacente) | Executável (novo) | |

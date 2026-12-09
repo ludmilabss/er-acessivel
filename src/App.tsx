@@ -1,5 +1,11 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { buildSemanticTree, exportMarkdown, parseErDiagram, type SemanticReference } from './core';
+import {
+  buildSemanticTree,
+  exportMarkdown,
+  parseErDiagram,
+  type ParseResult,
+  type SemanticReference,
+} from './core';
 import { downloadText } from './ui/lib/download';
 import { describeParseResult } from './ui/speech/announcements';
 import { DiagramEditor } from './ui/editor/DiagramEditor';
@@ -23,11 +29,13 @@ import { ToggleButton } from './ui/components/ToggleButton';
 import { lineRange } from './ui/editor/textPosition';
 import { forSpeech } from './ui/speech/pronunciation';
 import {
+  loadDiagram,
   loadEnlargePreview,
   loadVoiceEnabled,
   loadVoiceRate,
   loadShowPreview,
   loadTheme,
+  saveDiagram,
   saveEnlargePreview,
   saveVoiceEnabled,
   saveVoiceRate,
@@ -39,6 +47,8 @@ import {
 
 const EDITOR_ID = 'codigo-diagrama';
 const EXPORT_FILE_NAME = 'diagrama-er.md';
+const SECONDARY_BUTTON =
+  'focus-ring rounded-sm border-2 border-muted bg-raised px-3 py-1 font-semibold text-fg';
 
 type PanelTarget = 'codigo' | 'arvore' | 'desenho';
 const PANEL_SHORTCUTS: Readonly<Record<string, PanelTarget>> = {
@@ -52,8 +62,9 @@ const WARNINGS_ID = 'codigo-diagrama-avisos';
 const TREE_HINT_ID = 'arvore-instrucoes';
 
 function App() {
-  const [source, setSource] = useState(exampleDiagram);
-  const [result, setResult] = useState(() => parseErDiagram(exampleDiagram));
+  // Abre com o código da última visita; na primeira, com o exemplo, para já ter o que navegar.
+  const [source, setSource] = useState(() => loadDiagram(exampleDiagram));
+  const [result, setResult] = useState(() => parseCode(source));
   // Muda a cada interpretação: recria a árvore, que recupera grupos abertos e item atual da memória.
   const [version, setVersion] = useState(0);
   // Estado da árvore entre interpretações (inclusive depois de uma com erro, sem árvore).
@@ -80,6 +91,10 @@ function App() {
   }, [theme]);
 
   useEffect(() => {
+    saveDiagram(source);
+  }, [source]);
+
+  useEffect(() => {
     saveShowPreview(showPreview);
   }, [showPreview]);
 
@@ -92,6 +107,9 @@ function App() {
     [result],
   );
   const hasErrors = result.errors.length > 0;
+  // Editor vazio na última interpretação: não é erro, só ainda não há diagrama.
+  const isEmpty = !result.diagram && !hasErrors;
+  const missingDiagramReason = isEmpty ? 'o editor está vazio' : 'corrija os erros de sintaxe';
 
   useEffect(() => {
     saveVoiceEnabled(voiceEnabled);
@@ -197,7 +215,7 @@ function App() {
       if (area) {
         area.focus();
       } else {
-        announce('Não há desenho: corrija os erros de sintaxe no código.');
+        announce(`Não há desenho: ${missingDiagramReason}.`);
       }
       return;
     }
@@ -208,14 +226,19 @@ function App() {
       currentItem.focus();
       return;
     }
-    // Sem árvore (código com erros): leva à lista de erros, onde dá para corrigir.
+    // Sem árvore: leva ao lugar onde dá para resolver (o editor vazio ou a lista de erros).
+    if (isEmpty) {
+      textareaRef.current?.focus();
+      announce('Não há árvore: o editor está vazio. O foco está no editor.');
+      return;
+    }
     document.querySelector<HTMLElement>(`#${ERRORS_ID} button`)?.focus();
     announce('Não há árvore: corrija os erros de sintaxe. O foco está na lista de erros.');
   }
 
   function exportDescription() {
     if (!result.diagram) {
-      announce('Não há descrição para exportar: corrija os erros de sintaxe.');
+      announce(`Não há descrição para exportar: ${missingDiagramReason}.`);
       return;
     }
     downloadText(EXPORT_FILE_NAME, exportMarkdown(result.diagram), 'text/markdown;charset=utf-8');
@@ -248,11 +271,42 @@ function App() {
     );
   }
 
-  function interpret() {
-    const next = parseErDiagram(source);
+  /** Pede confirmação antes de descartar código que a pessoa escreveu (o exemplo não conta). */
+  function confirmDiscard(): boolean {
+    if (source.trim() === '' || source === exampleDiagram) {
+      return true;
+    }
+    return window.confirm('O código atual será apagado. Deseja continuar?');
+  }
+
+  function clearCode() {
+    if (!confirmDiscard()) {
+      return;
+    }
+    setSource('');
+    showResult(EMPTY_RESULT);
+    textareaRef.current?.focus();
+    announce('Editor limpo.');
+  }
+
+  function loadExample() {
+    if (!confirmDiscard()) {
+      return;
+    }
+    setSource(exampleDiagram);
+    interpret(exampleDiagram, 'Exemplo carregado.');
+  }
+
+  function interpret(code = source, prefix?: string) {
+    const next = parseCode(code);
+    showResult(next);
+    const description = next === EMPTY_RESULT ? `${EMPTY_TEXT}.` : describeParseResult(next);
+    announce(prefix ? `${prefix} ${description}` : description);
+  }
+
+  function showResult(next: ParseResult) {
     setResult(next);
     setVersion((current) => current + 1);
-    announce(describeParseResult(next));
     setTreeFocus(undefined);
     setHighlight(undefined);
   }
@@ -352,11 +406,7 @@ function App() {
         ) : (
           <span className="text-muted">Voz indisponível neste navegador</span>
         )}
-        <button
-          type="button"
-          className="focus-ring rounded-sm border-2 border-muted bg-raised px-3 py-1 font-semibold text-fg"
-          onClick={exportDescription}
-        >
+        <button type="button" className={SECONDARY_BUTTON} onClick={exportDescription}>
           Exportar descrição (.md)
         </button>
         <ShortcutsDialog />
@@ -389,19 +439,27 @@ function App() {
                 .join(' ')}
               textareaRef={textareaRef}
               onChange={setSource}
-              onSubmit={interpret}
+              onSubmit={() => interpret()}
             />
             <div className="flex flex-wrap items-center gap-3">
               <button
                 type="button"
                 className="focus-ring rounded-sm border-2 border-accent bg-accent px-4 py-1.5 font-semibold text-accent-fg"
-                onClick={interpret}
+                onClick={() => interpret()}
               >
                 Interpretar diagrama
               </button>
               <p id={EDITOR_HINT_ID} className="text-muted">
                 ou Ctrl + Enter (Cmd + Enter no Mac) no campo
               </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-3">
+              <button type="button" className={SECONDARY_BUTTON} onClick={clearCode}>
+                Limpar código
+              </button>
+              <button type="button" className={SECONDARY_BUTTON} onClick={loadExample}>
+                Carregar exemplo
+              </button>
             </div>
             <ErrorList id={ERRORS_ID} errors={result.errors} onSelectLine={selectLine} />
             <ErrorList
@@ -445,7 +503,9 @@ function App() {
                 }}
               />
             ) : (
-              <p className="text-muted">Corrija os erros de sintaxe para ver a árvore.</p>
+              <p className="text-muted">
+                {isEmpty ? `${EMPTY_TEXT}.` : 'Corrija os erros de sintaxe para ver a árvore.'}
+              </p>
             )}
           </div>
         </Panel>
@@ -454,6 +514,7 @@ function App() {
           <Panel number={3} titleId="titulo-visualizacao" title="Visualização (SVG)">
             <DiagramPreview
               diagram={result.diagram}
+              emptyText={isEmpty ? `${EMPTY_TEXT}.` : undefined}
               highlight={highlight}
               enlarged={enlargePreview}
               onToggleEnlarge={toggleEnlargePreview}
@@ -506,6 +567,14 @@ function Panel({ number, titleId, title, className = '', children }: PanelProps)
       {children}
     </section>
   );
+}
+
+const EMPTY_RESULT: ParseResult = { errors: [] };
+const EMPTY_TEXT = 'O editor está vazio: escreva ou cole um diagrama, ou ative "Carregar exemplo"';
+
+/** Código vazio não é erro de sintaxe: só ainda não há diagrama. */
+function parseCode(code: string): ParseResult {
+  return code.trim() === '' ? EMPTY_RESULT : parseErDiagram(code);
 }
 
 const MISSING_VOICE_TEXT = 'Sem voz em português neste sistema: a fala usa a voz padrão';
