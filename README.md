@@ -20,6 +20,7 @@ O usuário escreve ou cola o diagrama em texto (sintaxe `erDiagram` do Mermaid) 
 ## Funcionalidades (MVP)
 
 - Entrada de diagramas ER em código textual, interpretado com o botão ou Ctrl + Enter (Cmd + Enter no Mac)
+- O código fica salvo no navegador e volta ao reabrir a página; na primeira visita, abre um diagrama de exemplo. Botões para limpar o código e recarregar o exemplo, com confirmação antes de apagar código próprio
 - Árvore de navegação semântica em HTML/ARIA (entidades, atributos e relacionamentos), no padrão WAI-ARIA Treeview
 - Navegação completa por teclado, sem uso de mouse: setas na árvore, Enter segue um relacionamento até a outra entidade, Shift + Enter vai à linha do item no código, Alt + Shift + 1, 2 e 3 vão aos painéis
 - Narração das propriedades e relacionamentos do elemento focado, pelo leitor de tela e por voz própria opcional (Web Speech API), com velocidade ajustável

@@ -653,4 +653,113 @@ describe('App', () => {
       '    int pedido_id FK',
     );
   });
+
+  describe('salvar o diagrama, limpar e carregar exemplo', () => {
+    const OWN_CODE = 'erDiagram\n  ALUNO }o..o{ CURSO : cursa';
+    const EMPTY_TEXT =
+      'O editor está vazio: escreva ou cole um diagrama, ou ative "Carregar exemplo".';
+
+    afterEach(() => {
+      vi.restoreAllMocks();
+    });
+
+    it('reabre com o código da última visita, já interpretado', async () => {
+      const { user, editor } = setup();
+      await replaceCode(user, editor, OWN_CODE);
+      cleanup();
+
+      const { editor: reopened } = setup();
+      expect((reopened as HTMLTextAreaElement).value).toBe(OWN_CODE);
+      expect(screen.getByRole('treeitem', { name: /^Entidade: ALUNO/ })).toBeTruthy();
+    });
+
+    it('reabre vazio se a pessoa limpou o editor', async () => {
+      const { user } = setup();
+      await user.click(screen.getByRole('button', { name: 'Limpar código' }));
+      cleanup();
+
+      const { editor } = setup();
+      expect((editor as HTMLTextAreaElement).value).toBe('');
+    });
+
+    it('limpa sem perguntar quando o código é o exemplo, e leva o foco ao editor', async () => {
+      const confirm = vi.spyOn(window, 'confirm');
+      const { user, editor } = setup();
+
+      await user.click(screen.getByRole('button', { name: 'Limpar código' }));
+
+      expect(confirm).not.toHaveBeenCalled();
+      expect((editor as HTMLTextAreaElement).value).toBe('');
+      expect(document.activeElement).toBe(editor);
+      expect(screen.getByRole('status').textContent).toBe('Editor limpo.');
+    });
+
+    it('com o editor vazio, não mostra erro: árvore e desenho explicam o que fazer', async () => {
+      const { user } = setup();
+      await user.click(screen.getByRole('button', { name: 'Limpar código' }));
+
+      expect(screen.queryByRole('heading', { name: /erro/ })).toBeNull();
+      expect(screen.queryByRole('tree')).toBeNull();
+      expect(screen.getAllByText(EMPTY_TEXT)).toHaveLength(2);
+    });
+
+    it('ao reabrir vazio, também não mostra erro', async () => {
+      const { user } = setup();
+      await user.click(screen.getByRole('button', { name: 'Limpar código' }));
+      cleanup();
+
+      setup();
+      expect(screen.queryByRole('heading', { name: /erro/ })).toBeNull();
+      expect(screen.getAllByText(EMPTY_TEXT)).toHaveLength(2);
+    });
+
+    it('ao interpretar o editor vazio, avisa em vez de dar erro de sintaxe', async () => {
+      const { user } = setup();
+      await user.click(screen.getByRole('button', { name: 'Limpar código' }));
+      await user.click(screen.getByRole('button', { name: 'Interpretar diagrama' }));
+
+      expect(screen.getByRole('status').textContent).toBe(EMPTY_TEXT);
+      expect(screen.queryByRole('heading', { name: /erro/ })).toBeNull();
+    });
+
+    it('com o editor vazio, Alt+Shift+2 leva ao editor e explica por quê', async () => {
+      const { user, editor } = setup();
+      await user.click(screen.getByRole('button', { name: 'Limpar código' }));
+      (document.activeElement as HTMLElement).blur();
+
+      await user.keyboard('{Alt>}{Shift>}2{/Shift}{/Alt}');
+
+      expect(document.activeElement).toBe(editor);
+      expect(screen.getByRole('status').textContent).toBe(
+        'Não há árvore: o editor está vazio. O foco está no editor.',
+      );
+    });
+
+    it('pede confirmação antes de apagar código próprio e respeita o cancelamento', async () => {
+      const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+      const { user, editor } = setup();
+      await replaceCode(user, editor, OWN_CODE);
+
+      await user.click(screen.getByRole('button', { name: 'Limpar código' }));
+      await user.click(screen.getByRole('button', { name: 'Carregar exemplo' }));
+
+      expect(confirm).toHaveBeenCalledTimes(2);
+      expect((editor as HTMLTextAreaElement).value).toBe(OWN_CODE);
+    });
+
+    it('carrega o exemplo, interpreta e anuncia', async () => {
+      vi.spyOn(window, 'confirm').mockReturnValue(true);
+      const { user, editor } = setup();
+      await replaceCode(user, editor, OWN_CODE);
+      await user.click(screen.getByRole('button', { name: 'Interpretar diagrama' }));
+
+      await user.click(screen.getByRole('button', { name: 'Carregar exemplo' }));
+
+      expect((editor as HTMLTextAreaElement).value).toBe(exampleDiagram);
+      expect(screen.getByRole('treeitem', { name: /^Entidade: CLIENTE/ })).toBeTruthy();
+      expect(screen.getByRole('status').textContent).toMatch(
+        /^Exemplo carregado\. Diagrama interpretado\./,
+      );
+    });
+  });
 });
