@@ -15,6 +15,7 @@ import { exampleDiagram } from './ui/lib/exampleDiagram';
 import { SemanticTree, type TreeFocus } from './ui/tree/SemanticTree';
 import type { TreeMemory } from './ui/tree/treeNavigation';
 import { ShortcutsDialog } from './ui/components/ShortcutsDialog';
+import { ConfirmDialog } from './ui/components/ConfirmDialog';
 import { LabeledSelect } from './ui/components/LabeledSelect';
 import {
   SPEECH_RATES,
@@ -82,6 +83,8 @@ function App() {
   const [voiceEnabled, setVoiceEnabled] = useState(() => speechSupported && loadVoiceEnabled());
   const [voiceRate, setVoiceRate] = useState(() => loadVoiceRate(SPEECH_RATES));
   const [voiceStatus, setVoiceStatus] = useState(portugueseVoiceStatus);
+  // Ação que aguarda confirmação no diálogo, por descartar código escrito pela pessoa.
+  const [pendingDiscard, setPendingDiscard] = useState<DiscardAction>();
   const missingPortugueseVoice = voiceStatus === 'missing';
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
@@ -272,17 +275,27 @@ function App() {
   }
 
   /** Pede confirmação antes de descartar código que a pessoa escreveu (o exemplo não conta). */
-  function confirmDiscard(): boolean {
+  function requestDiscard(action: DiscardAction) {
     if (source.trim() === '' || source === exampleDiagram) {
-      return true;
+      runDiscard(action);
+      return;
     }
-    return window.confirm('O código atual será apagado. Deseja continuar?');
+    setPendingDiscard(action);
+    // O leitor de tela já lê o diálogo; a voz própria lê para quem não usa leitor.
+    if (voiceEnabled) {
+      speak(`${DISCARD_TITLE} ${discardTexts[action].message}`, voiceRate);
+    }
+  }
+
+  function runDiscard(action: DiscardAction) {
+    if (action === 'clear') {
+      clearCode();
+    } else {
+      loadExample();
+    }
   }
 
   function clearCode() {
-    if (!confirmDiscard()) {
-      return;
-    }
     setSource('');
     showResult(EMPTY_RESULT);
     textareaRef.current?.focus();
@@ -290,9 +303,6 @@ function App() {
   }
 
   function loadExample() {
-    if (!confirmDiscard()) {
-      return;
-    }
     setSource(exampleDiagram);
     interpret(exampleDiagram, 'Exemplo carregado.');
   }
@@ -454,10 +464,18 @@ function App() {
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-3">
-              <button type="button" className={SECONDARY_BUTTON} onClick={clearCode}>
+              <button
+                type="button"
+                className={SECONDARY_BUTTON}
+                onClick={() => requestDiscard('clear')}
+              >
                 Limpar código
               </button>
-              <button type="button" className={SECONDARY_BUTTON} onClick={loadExample}>
+              <button
+                type="button"
+                className={SECONDARY_BUTTON}
+                onClick={() => requestDiscard('example')}
+              >
                 Carregar exemplo
               </button>
             </div>
@@ -524,6 +542,25 @@ function App() {
         )}
       </main>
 
+      <ConfirmDialog
+        open={pendingDiscard !== undefined}
+        title={DISCARD_TITLE}
+        message={pendingDiscard ? discardTexts[pendingDiscard].message : ''}
+        confirmLabel={pendingDiscard ? discardTexts[pendingDiscard].confirmLabel : ''}
+        onConfirm={() => {
+          if (pendingDiscard) {
+            runDiscard(pendingDiscard);
+          }
+          setPendingDiscard(undefined);
+        }}
+        onCancel={() => {
+          if (voiceEnabled) {
+            stopSpeaking();
+          }
+          setPendingDiscard(undefined);
+        }}
+      />
+
       <footer className="border-t-2 border-line bg-surface px-6 py-2">
         <p aria-hidden="true" className="font-semibold">
           {announcement.text}
@@ -568,6 +605,19 @@ function Panel({ number, titleId, title, className = '', children }: PanelProps)
     </section>
   );
 }
+
+type DiscardAction = 'clear' | 'example';
+const DISCARD_TITLE = 'Descartar o código atual?';
+const discardTexts: Readonly<Record<DiscardAction, { message: string; confirmLabel: string }>> = {
+  clear: {
+    message: 'O código que você escreveu será apagado. Não dá para desfazer.',
+    confirmLabel: 'Apagar código',
+  },
+  example: {
+    message: 'O código que você escreveu será substituído pelo exemplo. Não dá para desfazer.',
+    confirmLabel: 'Substituir pelo exemplo',
+  },
+};
 
 const EMPTY_RESULT: ParseResult = { errors: [] };
 const EMPTY_TEXT = 'O editor está vazio: escreva ou cole um diagrama, ou ative "Carregar exemplo"';

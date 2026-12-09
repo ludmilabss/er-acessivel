@@ -13,7 +13,7 @@ Definir o que será testado, como e por quem, cobrindo o que já foi entregue at
 - Textos de narração (`src/core/narration/narration.ts`) e o anúncio de resultado da interpretação, incluindo avisos (`src/ui/speech/announcements.ts`).
 - Navegação por teclado na árvore WAI-ARIA Treeview (`src/ui/tree/SemanticTree.tsx`, `src/ui/tree/treeNavigation.ts`), incluindo os novos atalhos Alt+Shift+1/2/3 (ir a um painel) e Shift+Enter (item da árvore → linha no código) **(atualizado)**.
 - Integração com React: três painéis, editor de código, lista de erros/avisos, troca de tema (`src/App.tsx`).
-- **(novo)** Código do diagrama salvo no navegador entre visitas, botões "Limpar código" e "Carregar exemplo", com confirmação antes de apagar código próprio (`src/App.tsx`, `src/ui/lib/preferences.ts`).
+- **(novo)** Código do diagrama salvo no navegador entre visitas, botões "Limpar código" e "Carregar exemplo", com confirmação num diálogo acessível antes de apagar código próprio (`src/App.tsx`, `src/ui/lib/preferences.ts`, `src/ui/components/ConfirmDialog.tsx`).
 - **(atualizado)** Renderização SVG do diagrama, sincronizada com o foco da árvore, zoom de 50% a 400% e modo "Ampliar desenho" (RF05 — `src/ui/preview/DiagramPreview.tsx`, `src/ui/preview/diagramLayout.ts`).
 - **(atualizado)** Narração por Web Speech API, com controle de velocidade (RF04 — `src/ui/speech/speech.ts`).
 - **(atualizado)** Exportação da descrição do diagrama em Markdown (RF08 — `src/core/export/markdownExport.ts`).
