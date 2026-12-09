@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, type KeyboardEvent } from 'react';
+import { useEffect, useId, useRef, type KeyboardEvent, type SyntheticEvent } from 'react';
 
 interface ConfirmDialogProps {
   readonly open: boolean;
@@ -63,6 +63,12 @@ export function ConfirmDialog({
     }
   }
 
+  /** O navegador também fecha o diálogo sozinho (ex.: gesto de voltar no Android). */
+  function handleCancel(event: SyntheticEvent<HTMLDialogElement>) {
+    event.preventDefault();
+    finish(onCancel);
+  }
+
   const button = 'focus-ring rounded-sm border-2 px-4 py-1.5 font-semibold';
 
   return (
@@ -73,6 +79,7 @@ export function ConfirmDialog({
       aria-describedby={messageId}
       className="m-auto w-[min(32rem,calc(100%-2rem))] rounded-sm border-2 border-line bg-raised p-6 text-fg backdrop:bg-black/60"
       onKeyDown={handleKeyDown}
+      onCancel={handleCancel}
     >
       <h2 id={titleId} className="text-xl font-bold">
         {title}
@@ -94,6 +101,8 @@ export function ConfirmDialog({
           className={`${button} border-danger bg-danger-bg text-danger`}
           onClick={() => finish(onConfirm)}
         >
+          {/* Só visual: no Alto Contraste os dois botões têm a mesma cor, e o ícone os distingue. */}
+          <span aria-hidden="true">⚠ </span>
           {confirmLabel}
         </button>
       </div>

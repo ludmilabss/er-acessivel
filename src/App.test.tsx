@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import App from './App';
@@ -761,6 +761,22 @@ describe('App', () => {
       expect(screen.queryByRole('alertdialog')).toBeNull();
       expect((editor as HTMLTextAreaElement).value).toBe(OWN_CODE);
       expect(document.activeElement).toBe(exampleButton);
+    });
+
+    it('trata o fechamento pelo próprio navegador (evento cancel) como cancelar', async () => {
+      const { user, editor } = setup();
+      await replaceCode(user, editor, OWN_CODE);
+      const clearButton = screen.getByRole('button', { name: 'Limpar código' });
+      await user.click(clearButton);
+
+      fireEvent(
+        screen.getByRole('alertdialog'),
+        new Event('cancel', { bubbles: false, cancelable: true }),
+      );
+
+      expect(screen.queryByRole('alertdialog')).toBeNull();
+      expect((editor as HTMLTextAreaElement).value).toBe(OWN_CODE);
+      expect(document.activeElement).toBe(clearButton);
     });
 
     it('confirmar "Apagar código" limpa o editor e leva o foco a ele', async () => {
