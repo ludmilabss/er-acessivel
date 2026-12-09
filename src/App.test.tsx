@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import App from './App';
@@ -659,10 +659,6 @@ describe('App', () => {
     const EMPTY_TEXT =
       'O editor está vazio: escreva ou cole um diagrama, ou ative "Carregar exemplo".';
 
-    afterEach(() => {
-      vi.restoreAllMocks();
-    });
-
     it('reabre com o código da última visita, já interpretado', async () => {
       const { user, editor } = setup();
       await replaceCode(user, editor, OWN_CODE);
@@ -683,12 +679,11 @@ describe('App', () => {
     });
 
     it('limpa sem perguntar quando o código é o exemplo, e leva o foco ao editor', async () => {
-      const confirm = vi.spyOn(window, 'confirm');
       const { user, editor } = setup();
 
       await user.click(screen.getByRole('button', { name: 'Limpar código' }));
 
-      expect(confirm).not.toHaveBeenCalled();
+      expect(screen.queryByRole('alertdialog')).toBeNull();
       expect((editor as HTMLTextAreaElement).value).toBe('');
       expect(document.activeElement).toBe(editor);
       expect(screen.getByRole('status').textContent).toBe('Editor limpo.');
@@ -735,25 +730,74 @@ describe('App', () => {
       );
     });
 
-    it('pede confirmação antes de apagar código próprio e respeita o cancelamento', async () => {
-      const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    it('antes de apagar código próprio, abre um diálogo com o foco em Cancelar', async () => {
+      const { user, editor } = setup();
+      await replaceCode(user, editor, OWN_CODE);
+      const clearButton = screen.getByRole('button', { name: 'Limpar código' });
+
+      await user.click(clearButton);
+
+      const dialog = screen.getByRole('alertdialog', {
+        name: 'Descartar o código atual?',
+        description: 'O código que você escreveu será apagado. Não dá para desfazer.',
+      });
+      expect(document.activeElement).toBe(within(dialog).getByRole('button', { name: 'Cancelar' }));
+
+      await user.click(within(dialog).getByRole('button', { name: 'Cancelar' }));
+
+      expect(screen.queryByRole('alertdialog')).toBeNull();
+      expect((editor as HTMLTextAreaElement).value).toBe(OWN_CODE);
+      expect(document.activeElement).toBe(clearButton);
+    });
+
+    it('Esc cancela o diálogo e devolve o foco ao botão', async () => {
+      const { user, editor } = setup();
+      await replaceCode(user, editor, OWN_CODE);
+      const exampleButton = screen.getByRole('button', { name: 'Carregar exemplo' });
+      await user.click(exampleButton);
+
+      await user.keyboard('{Escape}');
+
+      expect(screen.queryByRole('alertdialog')).toBeNull();
+      expect((editor as HTMLTextAreaElement).value).toBe(OWN_CODE);
+      expect(document.activeElement).toBe(exampleButton);
+    });
+
+    it('confirmar "Apagar código" limpa o editor e leva o foco a ele', async () => {
+      const { user, editor } = setup();
+      await replaceCode(user, editor, OWN_CODE);
+      await user.click(screen.getByRole('button', { name: 'Limpar código' }));
+
+      await user.click(screen.getByRole('button', { name: 'Apagar código' }));
+
+      expect((editor as HTMLTextAreaElement).value).toBe('');
+      expect(document.activeElement).toBe(editor);
+    });
+
+    it('com a voz ligada, fala o diálogo de confirmação', async () => {
+      const mock = installSpeechMock();
+      localStorage.setItem('uml-acessivel:voz', 'true');
       const { user, editor } = setup();
       await replaceCode(user, editor, OWN_CODE);
 
       await user.click(screen.getByRole('button', { name: 'Limpar código' }));
-      await user.click(screen.getByRole('button', { name: 'Carregar exemplo' }));
 
-      expect(confirm).toHaveBeenCalledTimes(2);
-      expect((editor as HTMLTextAreaElement).value).toBe(OWN_CODE);
+      expect(mock.lastText()).toBe(
+        'Descartar o código atual? O código que você escreveu será apagado. Não dá para desfazer.',
+      );
     });
 
     it('carrega o exemplo, interpreta e anuncia', async () => {
-      vi.spyOn(window, 'confirm').mockReturnValue(true);
       const { user, editor } = setup();
       await replaceCode(user, editor, OWN_CODE);
       await user.click(screen.getByRole('button', { name: 'Interpretar diagrama' }));
 
       await user.click(screen.getByRole('button', { name: 'Carregar exemplo' }));
+      const dialog = screen.getByRole('alertdialog', {
+        description:
+          'O código que você escreveu será substituído pelo exemplo. Não dá para desfazer.',
+      });
+      await user.click(within(dialog).getByRole('button', { name: 'Substituir pelo exemplo' }));
 
       expect((editor as HTMLTextAreaElement).value).toBe(exampleDiagram);
       expect(screen.getByRole('treeitem', { name: /^Entidade: CLIENTE/ })).toBeTruthy();

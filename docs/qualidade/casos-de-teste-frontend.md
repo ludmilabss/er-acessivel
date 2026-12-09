@@ -271,10 +271,10 @@
 - **Pré-condição:** Aplicação aberta, sem uso de mouse.
 - **Passos:**
   1. No campo de código, apagar o exemplo e digitar um diagrama próprio. Recarregar a página (F5).
-  2. Ativar "Limpar código" e, no diálogo de confirmação, escolher Cancelar. Depois, repetir e escolher OK.
+  2. Ativar "Limpar código" e, no diálogo de confirmação, pressionar Esc. Repetir e ativar "Cancelar". Repetir e ativar "Apagar código".
   3. Recarregar a página.
   4. Ativar "Carregar exemplo".
-- **Resultado esperado:** No passo 1, a página reabre com o diagrama próprio já interpretado. No passo 2, Cancelar mantém o código; OK apaga o código, leva o foco ao campo e anuncia "Editor limpo."; sem mostrar erro de sintaxe, a árvore e a visualização passam a dizer "O editor está vazio: escreva ou cole um diagrama, ou ative "Carregar exemplo"." No passo 3, o campo reabre vazio, também sem erro. No passo 4, o exemplo volta sem pedir confirmação (o campo estava vazio), é interpretado, e o anúncio começa com "Exemplo carregado. Diagrama interpretado." O diálogo de confirmação é lido pelo leitor de tela.
+- **Resultado esperado:** No passo 1, a página reabre com o diagrama próprio já interpretado. No passo 2, o diálogo abre com o leitor de tela lendo "Descartar o código atual?" e a mensagem, segue o tema escolhido, e o foco começa em "Cancelar" (um Enter sem querer não apaga nada); o Tab não sai do diálogo. Esc e "Cancelar" fecham sem mudar o código e devolvem o foco ao botão "Limpar código"; "Apagar código" apaga o código, leva o foco ao campo e anuncia "Editor limpo."; sem mostrar erro de sintaxe, a árvore e a visualização passam a dizer "O editor está vazio: escreva ou cole um diagrama, ou ative "Carregar exemplo"." No passo 3, o campo reabre vazio, também sem erro. No passo 4, o exemplo volta sem pedir confirmação (o campo estava vazio), é interpretado, e o anúncio começa com "Exemplo carregado. Diagrama interpretado."
 - **Navegador:** ____ · **Data:** ____ · **Resultado:** ____
 
 ---
