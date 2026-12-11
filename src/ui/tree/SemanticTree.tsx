@@ -347,7 +347,8 @@ function renderAttributeText(name: string, text: string): ReactNode {
       <span className="font-mono">{type}</span>
       {keys.length > 0 && ' '}
       {keys.length > 0 && (
-        <span className="ml-1 rounded-sm border border-muted px-1.5 text-muted">
+        // inline-block: quebra a etiqueta inteira para a linha de baixo, sem cortar a borda.
+        <span className="ml-1 inline-block max-w-full rounded-sm border border-muted px-1.5 text-muted">
           {keys.join(', ')}
         </span>
       )}
