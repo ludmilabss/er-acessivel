@@ -293,6 +293,8 @@ describe('App', () => {
       .closest('li')!;
     expect(shortcut.querySelector('[aria-hidden="true"]')?.textContent).toBe('↑↓');
     expect(shortcut.querySelector('span:not([aria-hidden])')!.childNodes).toHaveLength(1);
+    // Risco R12: no Windows, Alt + Shift também pode trocar o idioma do teclado.
+    expect(screen.getByText(/Alt \+ Shift também pode trocar o idioma/)).toBeTruthy();
 
     await user.click(screen.getByRole('button', { name: 'Fechar' }));
     expect(dialog.hasAttribute('open')).toBe(false);
@@ -686,7 +688,9 @@ describe('App', () => {
       expect(screen.queryByRole('alertdialog')).toBeNull();
       expect((editor as HTMLTextAreaElement).value).toBe('');
       expect(document.activeElement).toBe(editor);
-      expect(screen.getByRole('status').textContent).toBe('Editor limpo.');
+      // Só depois de o leitor começar a ler o campo focado; junto com o foco, o NVDA descarta.
+      expect(screen.getByRole('status').textContent).toBe('');
+      await waitFor(() => expect(screen.getByRole('status').textContent).toBe('Editor limpo.'));
     });
 
     it('com o editor vazio, não mostra erro: árvore e desenho explicam o que fazer', async () => {
@@ -817,8 +821,13 @@ describe('App', () => {
 
       expect((editor as HTMLTextAreaElement).value).toBe(exampleDiagram);
       expect(screen.getByRole('treeitem', { name: /^Entidade: CLIENTE/ })).toBeTruthy();
-      expect(screen.getByRole('status').textContent).toMatch(
-        /^Exemplo carregado\. Diagrama interpretado\./,
+      // O foco volta ao botão "Carregar exemplo"; o anúncio vem depois, para o NVDA não descartá-lo.
+      expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Carregar exemplo' }));
+      expect(screen.getByRole('status').textContent).not.toMatch(/^Exemplo carregado/);
+      await waitFor(() =>
+        expect(screen.getByRole('status').textContent).toMatch(
+          /^Exemplo carregado\. Diagrama interpretado\./,
+        ),
       );
     });
   });
