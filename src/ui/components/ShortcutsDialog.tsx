@@ -10,9 +10,14 @@ interface Shortcut {
  * Cada atalho é lido como uma frase contínua. Sem negrito ou outro elemento no meio,
  * porque o VoiceOver dividiria a frase em duas paradas.
  */
-const shortcutGroups: readonly { title: string; shortcuts: readonly Shortcut[] }[] = [
+const shortcutGroups: readonly {
+  title: string;
+  shortcuts: readonly Shortcut[];
+  note?: string;
+}[] = [
   {
     title: 'Em qualquer lugar',
+    note: 'No Windows com mais de um idioma de teclado, Alt + Shift também pode trocar o idioma. O atalho continua funcionando.',
     shortcuts: [
       {
         keys: ['Alt', 'Shift', '1'],
@@ -131,12 +136,17 @@ export function ShortcutsDialog() {
             <h3 className="font-bold">{group.title}</h3>
             <ul className="mt-2 flex flex-col gap-2">
               {group.shortcuts.map(({ keys, name, action }) => (
-                <li key={name} className="flex items-baseline gap-3">
+                // Em telas estreitas (ou zoom de 400%), as teclas ficam acima do texto (WCAG 1.4.10).
+                <li
+                  key={name}
+                  className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:gap-3"
+                >
                   <KeyCaps keys={keys} />
                   <span>{`${name}: ${action}`}</span>
                 </li>
               ))}
             </ul>
+            {group.note && <p className="mt-2 text-muted">{group.note}</p>}
           </section>
         ))}
       </dialog>
@@ -146,7 +156,7 @@ export function ShortcutsDialog() {
 
 function KeyCaps({ keys }: { readonly keys: readonly string[] }) {
   return (
-    <span aria-hidden="true" className="flex w-40 shrink-0 gap-1">
+    <span aria-hidden="true" className="flex shrink-0 gap-1 sm:w-40">
       {keys.map((key) => (
         <kbd
           key={key}

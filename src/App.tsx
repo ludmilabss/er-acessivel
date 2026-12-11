@@ -48,6 +48,8 @@ import {
 
 const EDITOR_ID = 'codigo-diagrama';
 const EXPORT_FILE_NAME = 'diagrama-er.md';
+/** Espera para anunciar depois de mover o foco, para o leitor de tela não descartar o anúncio. */
+const AFTER_FOCUS_DELAY_MS = 300;
 const SECONDARY_BUTTON =
   'focus-ring rounded-sm border-2 border-muted bg-raised px-3 py-1 font-semibold text-fg';
 
@@ -299,19 +301,29 @@ function App() {
     setSource('');
     showResult(EMPTY_RESULT);
     textareaRef.current?.focus();
-    announce('Editor limpo.');
+    announceAfterFocus('Editor limpo.');
   }
 
   function loadExample() {
     setSource(exampleDiagram);
-    interpret(exampleDiagram, 'Exemplo carregado.');
+    const next = parseCode(exampleDiagram);
+    showResult(next);
+    // Vindo do diálogo, o foco volta ao botão "Carregar exemplo".
+    announceAfterFocus(`Exemplo carregado. ${describeParseResult(next)}`);
   }
 
-  function interpret(code = source, prefix?: string) {
-    const next = parseCode(code);
+  /**
+   * Anuncia depois que o leitor de tela começou a ler o elemento que acabou de receber o foco.
+   * Se o anúncio vier junto com a mudança de foco, o NVDA o descarta e só lê o elemento.
+   */
+  function announceAfterFocus(text: string) {
+    window.setTimeout(() => announce(text), AFTER_FOCUS_DELAY_MS);
+  }
+
+  function interpret() {
+    const next = parseCode(source);
     showResult(next);
-    const description = next === EMPTY_RESULT ? `${EMPTY_TEXT}.` : describeParseResult(next);
-    announce(prefix ? `${prefix} ${description}` : description);
+    announce(next === EMPTY_RESULT ? `${EMPTY_TEXT}.` : describeParseResult(next));
   }
 
   function showResult(next: ParseResult) {
@@ -337,7 +349,7 @@ function App() {
     // depois, interrompe essa leitura e diz só a linha de destino.
     window.setTimeout(
       () => announce(forSpeech(`Linha ${line} do código: ${lineText}.`), true),
-      300,
+      AFTER_FOCUS_DELAY_MS,
     );
   }
 
@@ -449,13 +461,13 @@ function App() {
                 .join(' ')}
               textareaRef={textareaRef}
               onChange={setSource}
-              onSubmit={() => interpret()}
+              onSubmit={interpret}
             />
             <div className="flex flex-wrap items-center gap-3">
               <button
                 type="button"
                 className="focus-ring rounded-sm border-2 border-accent bg-accent px-4 py-1.5 font-semibold text-accent-fg"
-                onClick={() => interpret()}
+                onClick={interpret}
               >
                 Interpretar diagrama
               </button>
