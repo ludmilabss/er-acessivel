@@ -2,7 +2,7 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import App from './App';
+import App, { TREE_SPEECH_DELAY_MS } from './App';
 import { exampleDiagram } from './ui/lib/exampleDiagram';
 import { installSpeechMock, removeSpeechMock } from './ui/speech/speechMock';
 
@@ -44,6 +44,13 @@ describe('App', () => {
       }),
     ).toBeTruthy();
     expect(screen.getByRole('status').textContent).toBe('');
+  });
+
+  it('já tem as regiões de aviso, vazias, desde a primeira renderização (tarefas 44 e 47)', () => {
+    // Uma região criada junto com o texto não é lida: ela precisa existir antes do anúncio.
+    setup();
+    expect(screen.getByRole('status').textContent).toBe('');
+    expect(screen.getByRole('alert').textContent).toBe('');
   });
 
   it('dá ao campo de código um nome diferente do título do painel', () => {
@@ -329,10 +336,12 @@ describe('App', () => {
     expect(speech.spoken.at(-1)).toMatchObject({ text: 'Velocidade 1,5.', rate: 1.5 });
 
     act(() => screen.getByRole('treeitem', { name: /^Entidade: ITEM PEDIDO/ }).focus());
-    expect(speech.spoken.at(-1)).toMatchObject({
-      text: 'Entidade: ITEM PEDIDO. 3 atributos, 2 relacionamentos',
-      rate: 1.5,
-    });
+    await waitFor(() =>
+      expect(speech.spoken.at(-1)).toMatchObject({
+        text: 'Entidade: ITEM PEDIDO. 3 atributos, 2 relacionamentos',
+        rate: 1.5,
+      }),
+    );
 
     await user.click(screen.getByRole('button', { name: 'Interpretar diagrama' }));
     expect(speech.lastText()).toMatch(/^Diagrama interpretado\./);
@@ -343,6 +352,48 @@ describe('App', () => {
     expect((screen.getByRole('combobox', { name: 'Velocidade' }) as HTMLSelectElement).value).toBe(
       '1.5',
     );
+  });
+
+  it('ao passar rápido por vários itens da árvore, fala só o último (tarefa 49)', () => {
+    localStorage.setItem('uml-acessivel:voz', 'true');
+    const speech = installSpeechMock();
+    setup();
+    vi.useFakeTimers();
+    try {
+      for (const name of [/^Entidade: CLIENTE/, /^Entidade: PEDIDO/, /^Entidade: ITEM PEDIDO/]) {
+        act(() => screen.getByRole('treeitem', { name }).focus());
+      }
+      // Cada item novo cala o anterior na hora, mas só fala depois que a pessoa para.
+      expect(speech.synthesis.speak).not.toHaveBeenCalled();
+      act(() => vi.advanceTimersByTime(TREE_SPEECH_DELAY_MS - 1));
+      expect(speech.synthesis.speak).not.toHaveBeenCalled();
+
+      act(() => vi.advanceTimersByTime(1));
+      expect(speech.spoken.map((utterance) => utterance.text)).toEqual([
+        'Entidade: ITEM PEDIDO. 3 atributos, 2 relacionamentos',
+      ]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('Esc também cala o item da árvore que ainda ia ser falado', async () => {
+    localStorage.setItem('uml-acessivel:voz', 'true');
+    const speech = installSpeechMock();
+    const { user } = setup();
+
+    act(() => screen.getByRole('treeitem', { name: /^Entidade: CLIENTE/ }).focus());
+    await user.keyboard('{Escape}');
+    await new Promise((resolve) => setTimeout(resolve, TREE_SPEECH_DELAY_MS + 50));
+    expect(speech.synthesis.speak).not.toHaveBeenCalled();
+  });
+
+  it('diz junto do botão Voz que ela é para quem não usa leitor de tela', () => {
+    installSpeechMock();
+    setup();
+    expect(
+      screen.getByRole('button', { name: 'Voz', description: 'Para quem não usa leitor de tela' }),
+    ).toBeTruthy();
   });
 
   it('cala a voz com Esc e ao desligar', async () => {
@@ -442,6 +493,11 @@ describe('App', () => {
   describe('atalhos para os painéis (#33)', () => {
     const pressPanel = (user: ReturnType<typeof userEvent.setup>, number: 1 | 2 | 3) =>
       user.keyboard(`{Alt>}{Shift>}${number}{/Shift}{/Alt}`);
+
+    it('não põe o foco em nada ao abrir a página (tarefa 48)', () => {
+      setup();
+      expect(document.activeElement).toBe(document.body);
+    });
 
     it('tem "Ir para a árvore" como primeira parada de Tab, levando ao item atual', async () => {
       const { user } = setup();

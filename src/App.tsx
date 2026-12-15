@@ -50,6 +50,11 @@ const EDITOR_ID = 'codigo-diagrama';
 const EXPORT_FILE_NAME = 'diagrama-er.md';
 /** Espera para anunciar depois de mover o foco, para o leitor de tela não descartar o anúncio. */
 const AFTER_FOCUS_DELAY_MS = 300;
+/**
+ * Espera a pessoa parar num item da árvore antes de falar: ao segurar a seta, só o último item
+ * é falado, e a voz própria disputa menos com o leitor de tela (tarefa 49).
+ */
+export const TREE_SPEECH_DELAY_MS = 150;
 const SECONDARY_BUTTON =
   'focus-ring rounded-sm border-2 border-muted bg-raised px-3 py-1 font-semibold text-fg';
 
@@ -63,6 +68,7 @@ const EDITOR_HINT_ID = 'codigo-diagrama-dica';
 const ERRORS_ID = 'codigo-diagrama-erros';
 const WARNINGS_ID = 'codigo-diagrama-avisos';
 const TREE_HINT_ID = 'arvore-instrucoes';
+const VOICE_HINT_ID = 'voz-dica';
 
 function App() {
   // Abre com o código da última visita; na primeira, com o exemplo, para já ter o que navegar.
@@ -407,9 +413,13 @@ function App() {
         </ToggleButton>
         {speechSupported ? (
           <>
-            <ToggleButton pressed={voiceEnabled} onClick={toggleVoice}>
+            <ToggleButton pressed={voiceEnabled} onClick={toggleVoice} describedBy={VOICE_HINT_ID}>
               Voz
             </ToggleButton>
+            {/* A voz própria fala junto com o leitor de tela e as duas disputam (tarefa 49). */}
+            <span id={VOICE_HINT_ID} className="text-muted">
+              Para quem não usa leitor de tela
+            </span>
             {voiceEnabled && (
               <LabeledSelect
                 label="Velocidade"
@@ -527,7 +537,7 @@ function App() {
                   if (focus) {
                     setHighlight(focus.reference);
                     if (voiceEnabled) {
-                      speak(focus.text, voiceRate);
+                      speak(focus.text, voiceRate, TREE_SPEECH_DELAY_MS);
                     }
                   }
                 }}
