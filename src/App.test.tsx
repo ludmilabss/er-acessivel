@@ -71,8 +71,14 @@ describe('App', () => {
     await replaceCode(user, editor, 'erDiagram\n  ALUNO }o..o{ CURSO : cursa');
     await user.keyboard('{Control>}{Enter}{/Control}');
 
-    expect(screen.getByRole('status').textContent).toMatch(/^Diagrama interpretado\./);
+    // Urgente: interrompe a leitura do campo de código, senão o VoiceOver descarta o anúncio.
+    expect(screen.getByRole('alert').textContent).toMatch(/^Diagrama interpretado\./);
+    expect(screen.getByRole('status').textContent).toBe('');
     expect(document.activeElement).toBe(editor);
+
+    // Com Cmd + Enter (Mac), igual.
+    await user.keyboard('{Meta>}{Enter}{/Meta}');
+    expect(screen.getByRole('alert').textContent).toMatch(/^Diagrama interpretado\./);
   });
 
   it('descreve os erros em texto e leva o cursor até a linha do erro', async () => {
@@ -81,7 +87,7 @@ describe('App', () => {
     await replaceCode(user, editor, 'erDiagram\n  CLIENTE ||..o{ PEDIDO');
     await user.keyboard('{Control>}{Enter}{/Control}');
 
-    expect(screen.getByRole('status').textContent).toBe(
+    expect(screen.getByRole('alert').textContent).toBe(
       '1 erro de sintaxe. Linha 2: O relacionamento precisa de um rótulo depois de "dois-pontos". Código E07.',
     );
     expect(editor.getAttribute('aria-invalid')).toBe('true');
