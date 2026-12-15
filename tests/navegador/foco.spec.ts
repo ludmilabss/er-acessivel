@@ -67,7 +67,7 @@ test.describe('foco e avisos depois de limpar e carregar o exemplo (tarefas 44 e
     await expect(status(page)).toHaveText('Editor limpo.');
   });
 
-  test('com código próprio, o diálogo começa em Cancelar, Esc devolve o foco, e "Substituir pelo exemplo" anuncia', async ({
+  test('com código próprio, o foco começa no diálogo, Tab vai a Cancelar, Esc devolve o foco, e "Substituir pelo exemplo" anuncia', async ({
     page,
   }) => {
     await page.goto('/');
@@ -79,6 +79,11 @@ test.describe('foco e avisos depois de limpar e carregar o exemplo (tarefas 44 e
     await page.keyboard.press('Enter');
     const dialog = page.getByRole('alertdialog', { name: 'Descartar o código atual?' });
     await expect(dialog).toBeVisible();
+    // No próprio diálogo: o VoiceOver lê título e mensagem; com o foco em Cancelar, só lia o botão.
+    await expect(dialog).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(dialog).toBeVisible();
+    await page.keyboard.press('Tab');
     await expect(dialog.getByRole('button', { name: 'Cancelar' })).toBeFocused();
 
     await page.keyboard.press('Escape');
