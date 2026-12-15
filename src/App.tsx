@@ -326,10 +326,14 @@ function App() {
     window.setTimeout(() => announce(text), AFTER_FOCUS_DELAY_MS);
   }
 
-  function interpret() {
+  /**
+   * urgent: pelo atalho no campo de código, o leitor de tela ainda está lendo o código, e um
+   * anúncio educado seria descartado (observado no VoiceOver). O urgente interrompe a leitura.
+   */
+  function interpret(urgent = false) {
     const next = parseCode(source);
     showResult(next);
-    announce(next === EMPTY_RESULT ? `${EMPTY_TEXT}.` : describeParseResult(next));
+    announce(next === EMPTY_RESULT ? `${EMPTY_TEXT}.` : describeParseResult(next), urgent);
   }
 
   function showResult(next: ParseResult) {
@@ -471,13 +475,13 @@ function App() {
                 .join(' ')}
               textareaRef={textareaRef}
               onChange={setSource}
-              onSubmit={interpret}
+              onSubmit={() => interpret(true)}
             />
             <div className="flex flex-wrap items-center gap-3">
               <button
                 type="button"
                 className="focus-ring rounded-sm border-2 border-accent bg-accent px-4 py-1.5 font-semibold text-accent-fg"
-                onClick={interpret}
+                onClick={() => interpret()}
               >
                 Interpretar diagrama
               </button>
