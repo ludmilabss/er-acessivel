@@ -796,7 +796,7 @@ describe('App', () => {
       );
     });
 
-    it('antes de apagar código próprio, abre um diálogo com o foco em Cancelar', async () => {
+    it('antes de apagar código próprio, abre um diálogo com o foco nele, e o Tab vai a Cancelar', async () => {
       const { user, editor } = setup();
       await replaceCode(user, editor, OWN_CODE);
       const clearButton = screen.getByRole('button', { name: 'Limpar código' });
@@ -807,9 +807,14 @@ describe('App', () => {
         name: 'Descartar o código atual?',
         description: 'O código que você escreveu será apagado. Não dá para desfazer.',
       });
+      // Foco no diálogo (não num botão): o leitor lê título e mensagem, e Enter não apaga nada.
+      expect(document.activeElement).toBe(dialog);
+      await user.keyboard('{Enter}');
+      expect((editor as HTMLTextAreaElement).value).toBe(OWN_CODE);
+      await user.tab();
       expect(document.activeElement).toBe(within(dialog).getByRole('button', { name: 'Cancelar' }));
 
-      await user.click(within(dialog).getByRole('button', { name: 'Cancelar' }));
+      await user.keyboard('{Enter}');
 
       expect(screen.queryByRole('alertdialog')).toBeNull();
       expect((editor as HTMLTextAreaElement).value).toBe(OWN_CODE);

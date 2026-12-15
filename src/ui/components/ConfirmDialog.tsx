@@ -12,9 +12,10 @@ interface ConfirmDialogProps {
 
 /**
  * Confirmação antes de uma ação que não dá para desfazer, num diálogo nativo (<dialog>) com o
- * papel alertdialog: o leitor anuncia o título e a mensagem, e o foco fica preso no diálogo.
- * O foco começa em Cancelar, para um Enter sem querer não apagar nada. Esc cancela, e o foco
- * volta para o botão que abriu o diálogo.
+ * papel alertdialog. O foco começa no próprio diálogo, e não num botão: assim o leitor de tela
+ * lê o título e a mensagem (com o foco direto em Cancelar, o VoiceOver só dizia "Cancelar,
+ * botão"), e um Enter sem querer não apaga nada. O Tab leva a Cancelar e fica preso no diálogo.
+ * Esc cancela, e o foco volta para o botão que abriu o diálogo.
  */
 export function ConfirmDialog({
   open,
@@ -25,7 +26,6 @@ export function ConfirmDialog({
   onCancel,
 }: ConfirmDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
-  const cancelRef = useRef<HTMLButtonElement>(null);
   const openerRef = useRef<HTMLElement | null>(null);
   const titleId = useId();
   const messageId = useId();
@@ -41,7 +41,7 @@ export function ConfirmDialog({
     } else {
       dialog.setAttribute('open', '');
     }
-    cancelRef.current?.focus();
+    dialog.focus();
   }, [open]);
 
   /** Fecha, devolve o foco a quem abriu e só então executa a escolha (que pode mover o foco). */
@@ -74,10 +74,11 @@ export function ConfirmDialog({
   return (
     <dialog
       ref={dialogRef}
+      tabIndex={-1}
       role="alertdialog"
       aria-labelledby={titleId}
       aria-describedby={messageId}
-      className="m-auto w-[min(32rem,calc(100%-2rem))] rounded-sm border-2 border-line bg-raised p-6 text-fg backdrop:bg-black/60"
+      className="focus-ring m-auto w-[min(32rem,calc(100%-2rem))] rounded-sm border-2 border-line bg-raised p-6 text-fg backdrop:bg-black/60"
       onKeyDown={handleKeyDown}
       onCancel={handleCancel}
     >
@@ -89,7 +90,6 @@ export function ConfirmDialog({
       </p>
       <div className="mt-6 flex flex-wrap justify-end gap-3">
         <button
-          ref={cancelRef}
           type="button"
           className={`${button} border-muted bg-raised text-fg`}
           onClick={() => finish(onCancel)}

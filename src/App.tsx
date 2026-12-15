@@ -396,56 +396,70 @@ function App() {
         <div>
           <h1 className="text-2xl font-bold">ER Acessível</h1>
           <p className="text-muted">
-            Atalhos: Alt+Shift+1, 2 e 3 vão aos painéis · Ctrl+Enter interpreta · Enter segue
-            relacionamento
+            Atalhos: Alt+Shift+1, 2 e 3 vão aos painéis · Ctrl+Enter (Cmd+Enter no Mac) interpreta ·
+            Enter segue relacionamento
           </p>
         </div>
       </header>
 
-      <div className="flex flex-wrap items-center gap-3 border-b-2 border-line bg-surface px-6 py-2">
-        <LabeledSelect
-          label="Tema"
-          value={theme}
-          options={(Object.keys(themeNames) as Theme[]).map((option) => ({
-            value: option,
-            label: themeNames[option],
-          }))}
-          onChange={setTheme}
-        />
-        <ToggleButton pressed={showPreview} onClick={togglePreview}>
-          Mostrar visualização
-        </ToggleButton>
-        {speechSupported ? (
-          <>
-            <ToggleButton pressed={voiceEnabled} onClick={toggleVoice} describedBy={VOICE_HINT_ID}>
-              Voz
-            </ToggleButton>
-            {/* A voz própria fala junto com o leitor de tela e as duas disputam (tarefa 49). */}
-            <span id={VOICE_HINT_ID} className="text-muted">
-              Para quem não usa leitor de tela
-            </span>
-            {voiceEnabled && (
-              <LabeledSelect
-                label="Velocidade"
-                value={String(voiceRate)}
-                options={SPEECH_RATES.map((rate) => ({
-                  value: String(rate),
-                  label: rateLabel(rate),
-                }))}
-                onChange={(value) => changeVoiceRate(Number(value))}
-              />
-            )}
-            {voiceEnabled && missingPortugueseVoice && (
-              <span className="text-muted">{MISSING_VOICE_TEXT}</span>
-            )}
-          </>
-        ) : (
-          <span className="text-muted">Voz indisponível neste navegador</span>
-        )}
-        <button type="button" className={SECONDARY_BUTTON} onClick={exportDescription}>
-          Exportar descrição (.md)
-        </button>
-        <ShortcutsDialog />
+      {/* Três grupos: exibição, voz e ações (à direita). Ao quebrar a linha, cada grupo desce inteiro. */}
+      <div className="flex flex-wrap items-center gap-x-8 gap-y-2 border-b-2 border-line bg-surface px-6 py-2">
+        <div className="flex flex-wrap items-center gap-3">
+          <LabeledSelect
+            label="Tema"
+            value={theme}
+            options={(Object.keys(themeNames) as Theme[]).map((option) => ({
+              value: option,
+              label: themeNames[option],
+            }))}
+            onChange={setTheme}
+          />
+          <ToggleButton pressed={showPreview} onClick={togglePreview}>
+            Mostrar visualização
+          </ToggleButton>
+        </div>
+        <div className="flex flex-wrap items-center gap-3">
+          {speechSupported ? (
+            <>
+              <ToggleButton
+                pressed={voiceEnabled}
+                onClick={toggleVoice}
+                describedBy={VOICE_HINT_ID}
+              >
+                Voz
+              </ToggleButton>
+              {/*
+               * A voz própria fala junto com o leitor de tela e as duas disputam (tarefa 49).
+               * Com a voz ligada, a dica dá lugar à velocidade, mas continua descrevendo o botão.
+               */}
+              <span id={VOICE_HINT_ID} className={voiceEnabled ? 'sr-only' : 'text-muted'}>
+                Para quem não usa leitor de tela
+              </span>
+              {voiceEnabled && (
+                <LabeledSelect
+                  label="Velocidade"
+                  value={String(voiceRate)}
+                  options={SPEECH_RATES.map((rate) => ({
+                    value: String(rate),
+                    label: rateLabel(rate),
+                  }))}
+                  onChange={(value) => changeVoiceRate(Number(value))}
+                />
+              )}
+              {voiceEnabled && missingPortugueseVoice && (
+                <span className="text-muted">{MISSING_VOICE_TEXT}</span>
+              )}
+            </>
+          ) : (
+            <span className="text-muted">Voz indisponível neste navegador</span>
+          )}
+        </div>
+        <div className="flex flex-wrap items-center gap-3 lg:ml-auto">
+          <button type="button" className={SECONDARY_BUTTON} onClick={exportDescription}>
+            Exportar descrição (.md)
+          </button>
+          <ShortcutsDialog />
+        </div>
       </div>
 
       <main
