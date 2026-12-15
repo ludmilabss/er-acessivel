@@ -42,6 +42,7 @@ A proposta de projeto e os cenários de persona descrevem diagramas de classes (
 | Interface (comportamento) | Testes de componente (Testing Library) já existentes | Vitest + jsdom, em `src/**/*.test.tsx` | Ludmila / time |
 | Interface (estrutura ARIA) | axe-core automatizado | Vitest + jsdom, `tests/acessibilidade/accessibility.test.tsx` | time |
 | Interface (contraste de cor) | Razão de contraste calculada a partir das cores do CSS, nos três temas | Vitest, `tests/acessibilidade/contraste.test.ts` | time |
+| Interface em navegador real | Foco ao carregar e recarregar, atalhos, fluxos do diálogo, fotografia da árvore de acessibilidade e axe-core com contraste, em Chromium, Firefox e WebKit | Playwright, em `tests/navegador/` (`npm run test:navegador`) | time |
 | Interface (experiência real) | Roteiros manuais por persona | Chrome, Firefox, Edge (desktop) + NVDA (Windows) | Vitória |
 | Desempenho | Benchmark automatizado (meta RNF02 < 500 ms) | Vitest, `src/core/fixtures/performance.test.ts` | Divaldo / time |
 
@@ -49,7 +50,7 @@ A suíte de ponta a ponta criada nesta entrega (`tests/e2e/`) não repete os tes
 
 ## 4. Ambiente de teste
 
-- **Automatizado:** Node.js LTS + Vitest 5, com jsdom. Comando: `npm test` (ou `npm run test:watch` durante o desenvolvimento).
+- **Automatizado:** Node.js LTS + Vitest 5, com jsdom. Comando: `npm test` (ou `npm run test:watch` durante o desenvolvimento). Em navegador de verdade: Playwright com Chromium, Firefox e WebKit, pelo comando `npm run test:navegador`.
 - **Manual:** Chrome, Firefox e Edge atualizados, em desktop (conforme RNF04). Leitor de tela: NVDA (gratuito), no Windows, para os roteiros do Lucas.
 - **Dados de teste:** o diagrama de exemplo embutido (`src/ui/lib/exampleDiagram.ts`) e diagramas específicos por caso, descritos em cada roteiro/teste.
 
