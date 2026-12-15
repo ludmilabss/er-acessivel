@@ -44,15 +44,30 @@ export function onVoicesChanged(listener: () => void): () => void {
 }
 
 /**
+ * Espera depois de cancel() quando havia fala em andamento: Chrome e Firefox às vezes descartam
+ * a fala pedida no mesmo instante do cancelamento (tarefa 49).
+ */
+export const AFTER_CANCEL_MS = 50;
+
+// Fala agendada e ainda não entregue ao navegador (pela espera acima ou por um atraso pedido).
+let pendingSpeech: number | undefined;
+// Referência à fala atual: sem ela, o Chrome pode descartar a fala antes do fim (coleta de lixo).
+let currentUtterance: SpeechSynthesisUtterance | undefined;
+
+/**
  * Fala o texto, interrompendo o que estiver sendo falado: ao mudar de item, a fala anterior
  * não deve acumular. Usa o mesmo ajuste de pronúncia do leitor de tela.
+ *
+ * delayMs adia a fala; um novo speak() nesse intervalo substitui a anterior. Assim, ao segurar
+ * a seta na árvore, só o último item é falado.
  */
-export function speak(text: string, rate: number): void {
+export function speak(text: string, rate: number, delayMs = 0): void {
   if (!isSpeechSupported() || text.trim() === '') {
     return;
   }
   const synthesis = window.speechSynthesis;
-  synthesis.cancel();
+  const interrupting = pendingSpeech !== undefined || synthesis.speaking || synthesis.pending;
+  stopSpeaking();
   const utterance = new SpeechSynthesisUtterance(forSpeech(text));
   utterance.lang = 'pt-BR';
   utterance.rate = rate;
@@ -60,15 +75,44 @@ export function speak(text: string, rate: number): void {
   if (voice) {
     utterance.voice = voice;
   }
-  synthesis.speak(utterance);
+  const wait = Math.max(delayMs, interrupting ? AFTER_CANCEL_MS : 0);
+  if (wait === 0) {
+    start(utterance);
+    return;
+  }
+  pendingSpeech = window.setTimeout(() => {
+    pendingSpeech = undefined;
+    start(utterance);
+  }, wait);
 }
 
+function start(utterance: SpeechSynthesisUtterance): void {
+  // O navegador pode ter perdido a síntese de voz enquanto a fala esperava.
+  if (!isSpeechSupported()) {
+    return;
+  }
+  currentUtterance = utterance;
+  utterance.onend = () => {
+    if (currentUtterance === utterance) {
+      currentUtterance = undefined;
+    }
+  };
+  window.speechSynthesis.speak(utterance);
+}
+
+/** Cala a fala atual e descarta a que estava agendada. */
 export function stopSpeaking(): void {
+  if (pendingSpeech !== undefined) {
+    window.clearTimeout(pendingSpeech);
+    pendingSpeech = undefined;
+  }
+  currentUtterance = undefined;
   if (isSpeechSupported()) {
     window.speechSynthesis.cancel();
   }
 }
 
+/** Se há fala em andamento ou agendada (o Esc deve calar as duas). */
 export function isSpeaking(): boolean {
-  return isSpeechSupported() && window.speechSynthesis.speaking;
+  return pendingSpeech !== undefined || (isSpeechSupported() && window.speechSynthesis.speaking);
 }

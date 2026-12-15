@@ -1,9 +1,19 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it } from 'vitest';
-import { isSpeechSupported, portugueseVoiceStatus, speak, stopSpeaking } from './speech';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import {
+  AFTER_CANCEL_MS,
+  isSpeaking,
+  isSpeechSupported,
+  portugueseVoiceStatus,
+  speak,
+  stopSpeaking,
+} from './speech';
 import { installSpeechMock, removeSpeechMock } from './speechMock';
 
-afterEach(removeSpeechMock);
+afterEach(() => {
+  removeSpeechMock();
+  vi.useRealTimers();
+});
 
 describe('speech', () => {
   it('fala em português, na velocidade pedida, com o ajuste de pronúncia', () => {
@@ -19,6 +29,50 @@ describe('speech', () => {
     speak('primeiro', 1);
     speak('segundo', 1);
     expect(synthesis.cancel).toHaveBeenCalledTimes(2);
+  });
+
+  it('sem nada sendo falado, fala na hora', () => {
+    const { spoken } = installSpeechMock();
+    speak('olá', 1);
+    expect(spoken).toHaveLength(1);
+  });
+
+  it('ao interromper uma fala, só pede a próxima depois do cancel (tarefa 49)', () => {
+    vi.useFakeTimers();
+    const { synthesis, spoken } = installSpeechMock();
+    synthesis.speaking = true;
+
+    speak('segundo', 1);
+    expect(synthesis.cancel).toHaveBeenCalledTimes(1);
+    expect(synthesis.speak).not.toHaveBeenCalled();
+
+    vi.advanceTimersByTime(AFTER_CANCEL_MS);
+    expect(spoken.map((utterance) => utterance.text)).toEqual(['segundo']);
+    expect(synthesis.cancel.mock.invocationCallOrder[0]).toBeLessThan(
+      synthesis.speak.mock.invocationCallOrder[0],
+    );
+  });
+
+  it('com atraso, uma fala nova substitui a que ainda esperava', () => {
+    vi.useFakeTimers();
+    const { spoken } = installSpeechMock();
+    speak('primeiro', 1, 150);
+    speak('segundo', 1, 150);
+    expect(isSpeaking()).toBe(true);
+
+    vi.advanceTimersByTime(150);
+    expect(spoken.map((utterance) => utterance.text)).toEqual(['segundo']);
+  });
+
+  it('stopSpeaking descarta também a fala agendada', () => {
+    vi.useFakeTimers();
+    const { spoken } = installSpeechMock();
+    speak('primeiro', 1, 150);
+    stopSpeaking();
+    expect(isSpeaking()).toBe(false);
+
+    vi.advanceTimersByTime(150);
+    expect(spoken).toHaveLength(0);
   });
 
   it('prefere uma voz em português do Brasil', () => {
