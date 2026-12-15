@@ -1,4 +1,5 @@
 import { vi } from 'vitest';
+import { stopSpeaking } from './speech';
 
 interface FakeUtterance {
   text: string;
@@ -14,6 +15,7 @@ export function installSpeechMock(initialVoices: { lang: string; name: string }[
   const events = new EventTarget();
   const synthesis = {
     speaking: false,
+    pending: false,
     speak: vi.fn((utterance: FakeUtterance) => {
       spoken.push(utterance);
     }),
@@ -41,6 +43,8 @@ export function installSpeechMock(initialVoices: { lang: string; name: string }[
 }
 
 export function removeSpeechMock() {
+  // Descarta a fala agendada, para ela não vazar para o próximo teste.
+  stopSpeaking();
   const target = window as unknown as Record<string, unknown>;
   delete target.speechSynthesis;
   delete target.SpeechSynthesisUtterance;

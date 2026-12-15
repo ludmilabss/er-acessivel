@@ -82,6 +82,27 @@ describe('SemanticTree', () => {
     }
   });
 
+  it('dá nível e posição a todo item, inclusive aos atributos (decisão E1, tarefa 46)', async () => {
+    // O atributo não repete o nome da entidade: o leitor diz o nível e a posição, e a entidade
+    // é dita ao entrar no grupo. Este teste garante que essa informação continua lá.
+    const { user } = setup();
+    await user.tab();
+    await user.keyboard('{ArrowDown}{ArrowDown}{ArrowRight}{ArrowRight}{ArrowRight}');
+
+    for (const treeitem of screen.getAllByRole('treeitem')) {
+      const level = Number(treeitem.getAttribute('aria-level'));
+      const position = Number(treeitem.getAttribute('aria-posinset'));
+      const size = Number(treeitem.getAttribute('aria-setsize'));
+      expect(level).toBeGreaterThanOrEqual(1);
+      expect(position).toBeGreaterThanOrEqual(1);
+      expect(position).toBeLessThanOrEqual(size);
+    }
+    const attribute = item('id: int, chave primária');
+    expect(attribute.getAttribute('aria-level')).toBe('5');
+    expect(attribute.getAttribute('aria-posinset')).toBe('1');
+    expect(attribute.getAttribute('aria-setsize')).toBe('1');
+  });
+
   it('destaca os nomes sem mudar as palavras da linha', async () => {
     const { user } = setup();
     await user.tab();

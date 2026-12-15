@@ -39,7 +39,7 @@ O usuário escreve ou cola o diagrama em texto (sintaxe `erDiagram` do Mermaid) 
 - Tailwind CSS
 - Parser próprio para um subconjunto do `erDiagram` do Mermaid
 - Web Speech API (`window.speechSynthesis`)
-- Vitest, Testing Library e axe-core para testes
+- Vitest, Testing Library e axe-core para testes; Playwright para testes em navegador de verdade (Chromium, Firefox e WebKit)
 
 ## Acessibilidade
 
@@ -67,6 +67,7 @@ Outros comandos:
 | `npm run format:check` | Só confere a formatação, sem alterar |
 | `npm test` | Roda os testes uma vez (Vitest) |
 | `npm run test:watch` | Roda os testes e repete a cada alteração |
+| `npm run test:navegador` | Gera o build e roda os testes em Chromium, Firefox e WebKit (Playwright). Na primeira vez, instale os navegadores com `npx playwright install --with-deps chromium firefox webkit` |
 | `npm run build` | Checa os tipos e gera a versão de produção em `dist/` |
 | `npm run preview` | Abre localmente a versão gerada pelo build |
 | `npm run bench:build` e `npm run bench:preview` | Gera e abre a página que mede o desempenho no navegador (`/bench.html`) |
@@ -153,7 +154,7 @@ Exemplo: `feat: implementa parser de entidades e atributos (#5)`
 
 ### Integração contínua
 
-A cada pull request e a cada push na `main`, o GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) instala o projeto do zero e roda `npm run lint`, `npm run format:check`, `npm test`, `npm run build` e `npm run bench:build`. Se algum falhar, o PR mostra um ❌ e o log aponta o comando e o erro. Para reproduzir antes de abrir o PR, rode os mesmos comandos localmente.
+A cada pull request e a cada push na `main`, o GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) instala o projeto do zero e roda `npm run lint`, `npm run format:check`, `npm test`, `npm run build` e `npm run bench:build`, e, num job à parte, `npm run test:navegador` nos três navegadores. Se algum falhar, o PR mostra um ❌ e o log aponta o comando e o erro. Para reproduzir antes de abrir o PR, rode os mesmos comandos localmente.
 
 Regras:
 

@@ -45,3 +45,35 @@ jobs:
 
       - name: Build do benchmark
         run: npm run bench:build
+
+  navegador:
+    name: Testes em navegador (Chromium, Firefox e WebKit)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@v4
+
+      - name: Instalar o Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Instalar as dependências
+        run: npm ci
+
+      - name: Instalar os navegadores do Playwright
+        run: npx playwright install --with-deps chromium firefox webkit
+
+      - name: Testes em navegador (build de produção servido pelo vite preview)
+        run: npm run test:navegador
+
+      - name: Guardar o relatório quando falhar
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: relatorio-playwright
+          path: playwright-report
+          retention-days: 7
